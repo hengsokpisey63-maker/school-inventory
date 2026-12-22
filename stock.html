@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materials & Stock - School Inventory</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets.css">  <!-- icons and pictures -->
+</head>
+<body>
+
+<section class="screen" id="stock">
+  <!-- Sidebar menu -->
+  <nav class="sidebar">
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a href="stock.html"><i class="icon icon-box"></i> Materials</a>
+    <a class="active" href="stock.html"><i class="icon icon-boxes-stacked"></i> Stock Management</a>
+    <a href="finance.html"><i class="icon icon-clipboard-list"></i> Requests</a>
+    <a href="finance.html"><i class="icon icon-right-left"></i> Transactions</a>
+    <a href="finance.html"><i class="icon icon-clock-rotate-left"></i> History</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <i class="icon icon-bars"></i>
+      <div class="user">
+        <i class="icon icon-bell"></i>
+        <span class="avatar avatar-finance" id="userAvatar" title="Finance"></span>
+        <span><span id="userName">Finance</span> <small id="userRole">Finance</small></span>
+        <i class="icon icon-angle-down"></i>
+      </div>
+    </header>
+
+    <h1>Materials &amp; Stock Management</h1>
+    <div class="title-line">
+      <p>Manage school materials and stock levels</p>
+      <button class="btn btn-blue"><i class="icon icon-plus"></i> Add Material</button>
+    </div>
+
+      <table class="table-big">
+        <tr><th>#</th><th>Material</th><th>Category</th><th>Current Stock</th><th>Minimum Level</th><th>Status</th><th>Actions</th></tr>
+        <tr>
+          <td>MAT-001</td>
+          <td>Pen</td>
+          <td>Stationery</td>
+          <td>50</td>
+          <td>10</td>
+          <td><span class="status success">In Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        <tr>
+          <td>MAT-002</td>
+          <td>Paper</td>
+          <td>Stationery</td>
+          <td><span class="text-red">5</span></td>
+          <td>10</td>
+          <td><span class="status pending">Low Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        <tr>
+          <td>MAT-003</td>
+          <td>Marker</td>
+          <td>Stationery</td>
+          <td>30</td>
+          <td>10</td>
+          <td><span class="status success">In Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        <tr>
+          <td>MAT-004</td>
+          <td>Flipchart</td>
+          <td>Equipment</td>
+          <td>8</td>
+          <td>5</td>
+          <td><span class="status success">In Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+      </table>
+  </main>
+</section>
+
+<script>
+  const userName = sessionStorage.getItem("schoolSystemUserName") || "Finance";
+  const userRole = sessionStorage.getItem("schoolSystemUserRole") || "Finance";
+  document.getElementById("userName").textContent = userName;
+  document.getElementById("userRole").textContent = userRole;
+  document.getElementById("userAvatar").title = userName;
+  const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+  if (profilePhoto) document.getElementById("userAvatar").style.backgroundImage = `url("${profilePhoto}")`;
+</script>
+
+</body>
+</html>
