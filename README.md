@@ -254,6 +254,124 @@ Only commit backend files to backend feature branches. Do not commit `.env` or `
 8. Handle errors consistently.
 9. Test APIs with Postman.
 10. Update this README when new backend functionality is completed.
+# School Inventory and Request Management System
+
+A responsive front-end prototype for managing school materials and material or money requests.
+
+## Features
+
+- Role-based login routing for Student, Teacher, Education, Office admin (Finance), and System Admin users
+- System Admin request submission and read-only request history; approvals remain with Education and Finance
+- Student dashboard with request summaries and request filtering
+- Material and money request form
+- Teacher dashboard for reviewing requests and viewing submitted-request history
+- Education dashboard for reviewing student requests and forwarding them to Finance
+- Office admin dashboard with approval, delivery, and stock workflows
+- Material and stock management page
+- Add materials to the materials and stock tables, saved in browser Local Storage
+- Editable user profile with profile photo upload
+- Session-based user information and shared browser storage for requests
+- Responsive navigation and dashboard layouts
+
+## Pages
+
+| Page | Purpose |
+| --- | --- |
+| `index.html` | Login page |
+| `student.html` | Student dashboard |
+| `new-request.html` | Material or money request form |
+| `teacher.html` | Teacher request dashboard |
+| `education.html` | Student request review and forwarding dashboard |
+| `finance.html` | Office admin dashboard for approvals, deliveries, and request history |
+| `system admin.html` | User and email administration, plus request submission and personal request tracking |
+| `stock.html` | Materials and stock management |
+| `profile.html` | User profile settings |
+
+## Technologies
+
+- HTML5
+- CSS3
+- JavaScript
+- Express.js
+- Browser Session Storage for user information
+- Browser Local Storage for materials and requests shared across roles and browser tabs
+
+## Requirements
+
+- Node.js 18 or newer
+- npm
+- A modern web browser
+
+## Installation
+
+```bash
+git clone https://github.com/hengsokpisey63-maker/school-inventory.git
+cd school-inventory
+npm install
+```
+
+## Run the Project
+
+If a local server is configured:
+
+```bash
+npm start
+```
+
+Open <http://localhost:3000>.
+
+You can also open `index.html` directly in a modern browser.
+
+## Demo Login
+
+The project does not currently use password verification or a backend account database. The login page provides demo account buttons for each role; they fill in the account and demo password.
+
+Use password `demo1234` with one of these demo accounts:
+
+- `student@school.edu`
+- `teacher@school.edu`
+- `education@school.edu`
+- `finance@school.edu`
+- `admin@school.edu`
+
+The identifier also determines the role when entering a different account:
+
+- Identifiers containing `teacher` open the Teacher Dashboard
+- Identifiers containing `education` open the Education Dashboard
+- Identifiers containing `finance` open the Office admin Dashboard
+- Identifiers containing `admin` open the System Admin Dashboard
+- Other identifiers open the Student Dashboard
+
+Student requests move from Education to Finance after review. Teacher-submitted requests go directly to Finance.
+System Admin requests go directly to Finance and can be tracked from the System Admin dashboard; the System Admin has no request approval controls.
+
+## Project Structure
+
+```text
+.
+|-- index.html          # Login page
+|-- student.html        # Student dashboard
+|-- new-request.html    # Request form
+|-- teacher.html        # Teacher dashboard
+|-- education.html      # Education student request review
+|-- finance.html        # Office admin dashboard
+|-- stock.html          # Stock management
+|-- profile.html        # Profile page
+|-- style.css           # Main styles
+|-- assets.css          # Icons and visual assets
+|-- script.js           # Server or JavaScript entry
+|-- image/
+|   `-- image.png       # Login image
+`-- package.json
+```
+
+## Development Status
+
+This is a front-end prototype. Authentication and database integration are not implemented. Requests are stored in browser Local Storage and shared across role dashboards in the same browser and origin. Student requests appear in the Education review queue and move to Finance when forwarded; teacher-submitted requests go directly to Finance. Stock data and some example dashboard requests remain static.
+
+## License
+
+Licensed under the ISC License.
 
 
 
