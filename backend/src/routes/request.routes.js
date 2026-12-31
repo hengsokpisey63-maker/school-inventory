@@ -1,6 +1,5 @@
 
 const express = require("express");
-
 const router = express.Router();
 
 const requestController = require("../controllers/request.controller");
@@ -32,6 +31,20 @@ router.get(
     "/money",
     authorizeRoles("education", "finance"),
     requestController.getAllMoneyRequests
+);
+
+// Student and Teacher can submit material requests
+router.post(
+    "/material",
+    authorizeRoles("student", "teacher"),
+    requestController.createMaterialRequest
+);
+
+// Student and Teacher can view their own material requests
+router.get(
+    "/my-material",
+    authorizeRoles("student", "teacher"),
+    requestController.getMyMaterialRequests
 );
 
 module.exports = router;
