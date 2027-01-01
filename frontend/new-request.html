@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Request - School Inventory</title>
+  <link rel="stylesheet" href="./assets.css/style.css">
+  <link rel="stylesheet" href="./assets.css/assets.css">  <!-- icons and pictures -->
+</head>
+<body>
+
+<section class="screen" id="new-request">
+  <!-- Sidebar menu -->
+  <nav class="sidebar" data-request-nav="student">
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a href="student.html"><i class="icon icon-house"></i> Dashboard</a>
+    <a class="active" href="new-request.html"><i class="icon icon-pen-to-square"></i> New Request</a>
+    <a href="student.html#recentRequests"><i class="icon icon-list"></i> My Requests</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+  <nav class="sidebar" data-request-nav="teacher" hidden>
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a href="teacher.html#dashboard"><i class="icon icon-house"></i> Dashboard</a>
+    <a class="active" href="new-request.html"><i class="icon icon-file-circle-plus"></i> New Request</a>
+    <a href="teacher.html#approval-requests"><i class="icon icon-clipboard-check"></i> Approval Requests</a>
+    <a href="teacher.html#my-requests"><i class="icon icon-list"></i> My Requests</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <i class="icon icon-bars"></i>
+      <div class="user">
+        <i class="icon icon-bell"></i>
+        <span class="avatar avatar-student" id="userAvatar"></span>
+        <span><span id="userName">Student</span> <small id="userRole">Student</small></span>
+        <i class="icon icon-angle-down"></i>
+      </div>
+    </header>
+
+    <h1>New Request</h1>
+    <p>Please fill in the information below</p>
+
+    <section class="request-panel" aria-label="Request details">
+      <div class="tabs request-tabs" role="group" aria-label="Request type">
+        <button type="button" class="tab active" aria-pressed="true" data-request-type="material">
+          <i class="icon icon-cube" aria-hidden="true"></i> Material Request
+        </button>
+        <button type="button" class="tab" aria-pressed="false" data-request-type="money">
+          <i class="icon icon-sack-dollar" aria-hidden="true"></i> Money Request
+        </button>
+      </div>
+
+      <form id="requestForm">
+        <div class="request-fields">
+          <label data-request-field="material">Select Material <span>*</span>
+            <select id="itemSelect" required>
+              <option value="Pen" data-stock="50">Pen (50 in stock)</option>
+              <option value="Paper" data-stock="5">Paper (5 in stock)</option>
+              <option value="Marker" data-stock="30">Marker (30 in stock)</option>
+              <option value="Flipchart" data-stock="8">Flipchart (8 in stock)</option>
+            </select>
+          </label>
+          <label data-request-field="material">Quantity <span>*</span>
+            <input id="quantityInput" type="number" value="1" min="1" max="50" required>
+          </label>
+          <label data-request-field="money">Amount (USD) <span>*</span>
+            <input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+          <p class="request-note" data-request-field="money">Finance checks the budget after the request is reviewed.</p>
+          <label data-request-field="common">Purpose <span>*</span>
+            <input id="purposeInput" type="text" placeholder="e.g. Class Activity" required>
+          </label>
+          <label data-request-field="common">Required Date <span>*</span>
+            <input id="requiredDateInput" type="date" required>
+          </label>
+        </div>
+        <div class="request-actions">
+          <button type="submit" class="btn btn-blue">Submit Request</button>
+          <button type="reset" class="btn btn-outline">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</section>
+
+<script src="./js/request-store.js"></script>
+<script>
+  const tabs = document.querySelectorAll(".tab");
+  const requestForm = document.getElementById("requestForm");
+  const itemSelect = document.getElementById("itemSelect");
+  const quantityInput = document.getElementById("quantityInput");
+  const amountInput = document.getElementById("amountInput");
+  const userRole = sessionStorage.getItem("schoolSystemUserRole") || "Student";
+  const userName = sessionStorage.getItem("schoolSystemUserName") || "Student";
+  document.getElementById("userName").textContent = userName;
+  document.getElementById("userRole").textContent = userRole;
+  document.querySelectorAll("[data-request-nav]").forEach(navigation => {
+    navigation.hidden = navigation.dataset.requestNav !== userRole.toLowerCase();
+  });
+  const userAvatar = document.getElementById("userAvatar");
+  userAvatar.classList.toggle("avatar-student", userRole !== "Teacher");
+  userAvatar.classList.toggle("avatar-teacher", userRole === "Teacher");
+  userAvatar.title = userName;
+  const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+  if (profilePhoto) document.getElementById("userAvatar").style.backgroundImage = `url("${profilePhoto}")`;
+
+  function updateQuantityLimit() {
+    quantityInput.max = itemSelect.selectedOptions[0].dataset.stock;
+  }
+
+  function setRequestType(type) {
+    const isMaterial = type === "material";
+    tabs.forEach(tab => {
+      const isActive = tab.dataset.requestType === type;
+      tab.classList.toggle("active", isActive);
+      tab.setAttribute("aria-pressed", String(isActive));
+    });
+    document.querySelectorAll("[data-request-field]").forEach(field => {
+      field.hidden = field.dataset.requestField !== "common" && field.dataset.requestField !== type;
+    });
+    itemSelect.required = isMaterial;
+    quantityInput.required = isMaterial;
+    amountInput.required = !isMaterial;
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => setRequestType(tab.dataset.requestType));
+  });
+  itemSelect.addEventListener("change", updateQuantityLimit);
+  requestForm.addEventListener("reset", () => setRequestType("material"));
+  updateQuantityLimit();
+  setRequestType("material");
+
+  requestForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (userRole === "Teacher") {
+      const requestType = document.querySelector(".tab.active").dataset.requestType;
+      const item = requestType === "money" ? "" : `${quantityInput.value} ${itemSelect.value}`;
+      window.schoolSystemRequestStore.addRequest({
+        id: `TREQ-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        type: requestType === "money" ? "Money" : "Material",
+        item,
+        amount: requestType === "money" ? amountInput.value : "",
+        purpose: document.getElementById("purposeInput").value.trim(),
+        date: document.getElementById("requiredDateInput").value || "Not specified",
+        requester: userName,
+        requesterUsername: sessionStorage.getItem("schoolSystemUsername") || userName.toLowerCase(),
+        requesterRole: userRole,
+        status: "Pending Finance"
+      });
+      alert("Request submitted successfully.");
+      window.location.href = "teacher.html#my-requests";
+      return;
+    }
+    const requestType = document.querySelector(".tab.active").dataset.requestType;
+    const request = {
+      id: `REQ-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      type: requestType === "money" ? "Money" : "Material",
+      item: requestType === "money"
+        ? ""
+        : `${quantityInput.value} ${itemSelect.value}`,
+      amount: requestType === "money" ? amountInput.value : "",
+      purpose: document.getElementById("purposeInput").value.trim(),
+      date: document.getElementById("requiredDateInput").value,
+      requester: userName,
+      requesterUsername: sessionStorage.getItem("schoolSystemUsername") || userName.toLowerCase(),
+      requesterRole: userRole,
+      status: userRole === "Student" ? "Pending Education" : "Pending Teacher"
+    };
+    window.schoolSystemRequestStore.addRequest(request);
+    alert("Request submitted successfully.");
+    window.location.href = "student.html";
+  });
+</script>
+
+</body>
+</html>

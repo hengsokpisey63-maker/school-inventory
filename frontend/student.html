@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - School Inventory</title>
+  <link rel="stylesheet" href="./assets.css/style.css">
+  <link rel="stylesheet" href="./assets.css/assets.css">  <!-- icons and pictures -->
+</head>
+<body>
+
+<section class="screen" id="student">
+  <!-- Sidebar menu -->
+  <nav class="sidebar">
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a class="active" href="student.html" data-page="dashboard"><i class="icon icon-house"></i> Dashboard</a>
+    <a href="new-request.html"><i class="icon icon-pen-to-square"></i> New Request</a>
+    <a href="#recentRequests" id="myRequestsLink" data-page="my-requests"><i class="icon icon-list"></i> My Requests</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="icon-button" id="menuToggle" aria-label="Toggle menu"><i class="icon icon-bars"></i></button>
+      <div class="user" id="topActions">
+        <button class="icon-button" id="bellButton" aria-label="Notifications"><i class="icon icon-bell"></i></button>
+        <span class="avatar avatar-student" id="userAvatar"></span>
+        <button class="user-button" id="profileButton">
+          <span><span id="userName">Student</span> <small>Student</small></span>
+          <i class="icon icon-angle-down"></i>
+        </button>
+        <div class="dropdown" id="bellMenu">
+          <strong>Notifications</strong>
+          <button type="button" data-request="REQ-002">REQ-002 was approved</button>
+          <button type="button" data-request="REQ-001">REQ-001 is pending review</button>
+        </div>
+        <div class="dropdown" id="profileMenu">
+          <strong id="dropdownUserName">Student</strong>
+          <a href="profile.html">View profile</a>
+          <a href="index.html">Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <h1 id="dashboard">Student Dashboard</h1>
+    <h3 style="margin-top: 9px" id="greeting">Hello, Student!</h3>
+    <p>Here's your request summary</p>
+
+    <!-- 4 summary boxes -->
+    <div class="stats">
+      <button class="card stat filter-card active" data-status="all" type="button">
+        <i class="icon icon-file-lines text-blue"></i>
+        <div>Total Requests<strong>3</strong></div>
+      </button>
+      <button class="card stat filter-card" data-status="pending" type="button">
+        <i class="icon icon-clock text-green"></i>
+        <div>Pending<strong>1</strong></div>
+      </button>
+      <button class="card stat filter-card" data-status="approved" type="button">
+        <i class="icon icon-circle-check text-orange"></i>
+        <div>Approved<strong>1</strong></div>
+      </button>
+      <button class="card stat filter-card" data-status="rejected" type="button">
+        <i class="icon icon-circle-xmark text-red"></i>
+        <div>Rejected<strong>1</strong></div>
+      </button>
+    </div>
+
+    <div class="row">
+      <div class="card grow" id="recentRequests">
+        <div class="title-line">
+          <h3>My Requests</h3>
+          <button class="text-button" id="viewAllRequests" type="button">View All &rarr;</button>
+        </div>
+      <table id="requestsTable">
+        <tr><th>#</th><th>Type</th><th>Purpose</th><th>Status</th><th>Date</th></tr>
+        <tr data-status="pending" data-request="REQ-001">
+          <td>REQ-001</td>
+          <td>Material</td>
+          <td>Project Supplies</td>
+          <td><span class="status pending">Pending</span></td>
+          <td>18 Dec 2026</td>
+        </tr>
+        <tr data-status="approved" data-request="REQ-002">
+          <td>REQ-002</td>
+          <td>Money</td>
+          <td>Group Activity</td>
+          <td><span class="status success">Approved</span></td>
+          <td>16 Dec 2026</td>
+        </tr>
+        <tr data-status="rejected" data-request="REQ-003">
+          <td>REQ-003</td>
+          <td>Material</td>
+          <td>Class Activity</td>
+          <td><span class="status danger">Rejected</span></td>
+          <td>14 Dec 2026</td>
+        </tr>
+      </table>
+      </div>
+
+      <div class="card actions">
+        <h3>Quick Actions</h3>
+        <a class="btn btn-blue" href="new-request.html"><i class="icon icon-plus"></i> New Request</a>
+        <a class="btn btn-outline" href="#recentRequests" id="viewRequestsButton">View My Requests</a>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close">&times;</button>
+    <h2 id="modalTitle">Request Details</h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script src="./js/request-store.js"></script>
+<script>
+  let tableRows = [...document.querySelectorAll("#requestsTable tr[data-status]")];
+  const filterCards = document.querySelectorAll(".filter-card");
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalContent = document.getElementById("modalContent");
+  const userName = sessionStorage.getItem("schoolSystemUserName") || "Student";
+  const username = sessionStorage.getItem("schoolSystemUsername") || userName.toLowerCase();
+
+  document.getElementById("userName").textContent = userName;
+  document.getElementById("dropdownUserName").textContent = userName;
+  document.getElementById("userAvatar").title = userName;
+  const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+  if (profilePhoto) document.getElementById("userAvatar").style.backgroundImage = `url("${profilePhoto}")`;
+  document.getElementById("greeting").textContent = `Hello, ${userName}!`;
+
+  function closeDropdowns() {
+    document.getElementById("bellMenu").classList.remove("open");
+    document.getElementById("profileMenu").classList.remove("open");
+  }
+
+  function filterRequests(status) {
+    tableRows.forEach(row => {
+      row.hidden = status !== "all" && row.dataset.status !== status;
+    });
+    filterCards.forEach(card => card.classList.toggle("active", card.dataset.status === status));
+  }
+
+  function updateStudentNavigation() {
+    const activePage = window.location.hash === "#recentRequests" ? "my-requests" : "dashboard";
+    document.querySelectorAll(".sidebar a[data-page]").forEach(link => {
+      link.classList.toggle("active", link.dataset.page === activePage);
+    });
+  }
+
+  function openRequest(requestId) {
+    const row = document.querySelector(`tr[data-request="${requestId}"]`);
+    if (!row) return;
+    const values = [...row.querySelectorAll("td")].map(cell => cell.textContent.trim());
+    modalTitle.textContent = requestId;
+    modalContent.replaceChildren();
+    ["Type", "Purpose", "Status", "Date"].forEach((label, index) => {
+      const paragraph = document.createElement("p");
+      const name = document.createElement("strong");
+      name.textContent = `${label}: `;
+      paragraph.append(name, document.createTextNode(values[index + 1]));
+      modalContent.append(paragraph);
+    });
+    modalBackdrop.hidden = false;
+  }
+
+  function loadSharedRequests() {
+    document.querySelectorAll("#requestsTable tr[data-shared-request]").forEach(row => row.remove());
+    window.schoolSystemRequestStore.getRequests()
+      .filter(request => request.requesterUsername === username || (!request.requesterUsername && request.requester === userName))
+      .forEach(request => {
+        const status = request.status === "Rejected"
+          ? "rejected"
+          : request.status === "Approved" || request.status === "Delivered"
+            ? "approved"
+            : "pending";
+        const row = document.createElement("tr");
+        row.dataset.sharedRequest = request.id;
+        row.dataset.request = request.id;
+        row.dataset.status = status;
+        const date = request.date
+          ? new Date(`${request.date}T00:00:00`).toLocaleDateString()
+          : "Not specified";
+        [request.id, request.type, request.purpose].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+        const statusCell = document.createElement("td");
+        const statusLabel = document.createElement("span");
+        statusLabel.className = status === "pending"
+          ? "status pending"
+          : status === "approved"
+            ? "status success"
+            : "status danger";
+        statusLabel.textContent = status[0].toUpperCase() + status.slice(1);
+        statusCell.append(statusLabel);
+        row.append(statusCell);
+        const dateCell = document.createElement("td");
+        dateCell.textContent = date;
+        row.append(dateCell);
+        document.getElementById("requestsTable").tBodies[0].append(row);
+      });
+    tableRows = [...document.querySelectorAll("#requestsTable tr[data-status]")];
+    const counts = {
+      all: tableRows.length,
+      pending: tableRows.filter(row => row.dataset.status === "pending").length,
+      approved: tableRows.filter(row => row.dataset.status === "approved").length,
+      rejected: tableRows.filter(row => row.dataset.status === "rejected").length
+    };
+    filterCards.forEach(card => {
+      card.querySelector("strong").textContent = String(counts[card.dataset.status]);
+    });
+    filterRequests(document.querySelector(".filter-card.active").dataset.status);
+  }
+
+  document.getElementById("menuToggle").addEventListener("click", () => {
+    document.getElementById("student").classList.toggle("menu-collapsed");
+  });
+
+  document.getElementById("bellButton").addEventListener("click", event => {
+    event.stopPropagation();
+    const menu = document.getElementById("bellMenu");
+    const open = menu.classList.toggle("open");
+    document.getElementById("profileMenu").classList.remove("open");
+  });
+
+  document.getElementById("profileButton").addEventListener("click", event => {
+    event.stopPropagation();
+    const menu = document.getElementById("profileMenu");
+    menu.classList.toggle("open");
+    document.getElementById("bellMenu").classList.remove("open");
+  });
+
+  document.getElementById("myRequestsLink").addEventListener("click", () => {
+    filterRequests("all");
+  });
+  window.addEventListener("hashchange", updateStudentNavigation);
+  updateStudentNavigation();
+
+  filterCards.forEach(card => {
+    card.addEventListener("click", () => filterRequests(card.dataset.status));
+  });
+
+  document.getElementById("requestsTable").addEventListener("click", event => {
+    const row = event.target.closest("tr[data-status]");
+    if (row) openRequest(row.dataset.request);
+  });
+
+  loadSharedRequests();
+  window.addEventListener("storage", event => {
+    if (event.key === "schoolSystemRequests") loadSharedRequests();
+  });
+  document.querySelectorAll("#bellMenu [data-request]").forEach(button => {
+    button.addEventListener("click", () => openRequest(button.dataset.request));
+  });
+
+  document.getElementById("viewAllRequests").addEventListener("click", () => filterRequests("all"));
+  document.getElementById("viewRequestsButton").addEventListener("click", () => filterRequests("all"));
+  document.getElementById("modalClose").addEventListener("click", () => modalBackdrop.hidden = true);
+  modalBackdrop.addEventListener("click", event => {
+    if (event.target === modalBackdrop) modalBackdrop.hidden = true;
+  });
+  document.addEventListener("click", closeDropdowns);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      modalBackdrop.hidden = true;
+      closeDropdowns();
+    }
+  });
+</script>
+
+</body>
+</html>

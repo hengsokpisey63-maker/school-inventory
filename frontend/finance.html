@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office admin Dashboard - School Inventory</title>
+  <link rel="stylesheet" href="./assets.css/style.css">
+  <link rel="stylesheet" href="./assets.css/assets.css">  <!-- icons and pictures -->
+</head>
+<body>
+
+<section class="screen" id="finance">
+  <!-- Sidebar menu -->
+  <nav class="sidebar">
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a href="stock.html#materials"><i class="icon icon-box"></i> Materials</a>
+    <a href="stock.html#stock-management"><i class="icon icon-boxes-stacked"></i> Stock Management</a>
+    <a class="active" href="finance.html#requests" data-nav-section="requests"><i class="icon icon-clipboard-list"></i> Requests</a>
+    <a href="finance.html#transactions" data-nav-section="transactions"><i class="icon icon-right-left"></i> Transactions</a>
+    <a href="finance.html#history" data-nav-section="history"><i class="icon icon-clock-rotate-left"></i> History</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <i class="icon icon-bars"></i>
+      <div class="user">
+        <i class="icon icon-bell"></i>
+        <span class="avatar avatar-finance" id="userAvatar" title="Office admin"></span>
+        <span><span id="userName">Office admin</span> <small id="userRole">Office admin</small></span>
+        <i class="icon icon-angle-down"></i>
+      </div>
+    </header>
+
+    <h1>Office admin Dashboard</h1>
+    <p>Manage inventory, approve requests, and record deliveries</p>
+
+    <div class="stats">
+      <div class="card stat">
+        <i class="icon icon-cube text-purple"></i>
+        <div>Total Materials<strong>25</strong></div>
+      </div>
+      <div class="card stat">
+        <i class="icon icon-cube text-green"></i>
+        <div>Low Stock<strong>2</strong></div>
+      </div>
+      <div class="card stat">
+        <i class="icon icon-clipboard-list text-orange"></i>
+        <div>Pending Approval<strong id="pendingApprovalCount">2</strong></div>
+      </div>
+      <div class="card stat">
+        <i class="icon icon-circle-check text-green"></i>
+        <div>Completed<strong id="completedRequestCount">12</strong></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card alert">
+        <h3><i class="icon icon-triangle-exclamation"></i> Stock Alert</h3>
+        <p><b>Some materials are running low!</b></p>
+        <ul><li>Paper (5 left)</li></ul>
+        <a class="btn btn-red" href="stock.html#stock-management">View Stock</a>
+      </div>
+
+      <div class="card grow" id="requests">
+        <div class="title-line">
+          <h3>Pending Finance Requests</h3>
+          <a href="finance.html#requests">View All &rarr;</a>
+        </div>
+      <table id="pendingFinanceRequests">
+        <thead>
+          <tr><th>#</th><th>Type</th><th>Purpose</th><th>Amount</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr data-request="REQ-002" data-requester="Smean Vichika" data-purpose="Field Trip" data-amount="$100.00 cash" data-date="17 Dec 2026">
+            <td>REQ-002</td>
+            <td>Money</td>
+            <td>Field Trip</td>
+            <td>$100.00</td>
+            <td><button class="btn btn-green approve-request" type="button">Approve</button> <button class="btn btn-red reject-request" type="button">Reject</button></td>
+          </tr>
+          <tr data-request="REQ-006" data-requester="Heng Sokpisey" data-purpose="Event" data-amount="Materials" data-date="16 Dec 2026">
+            <td>REQ-006</td>
+            <td>Material</td>
+            <td>Event</td>
+            <td>-</td>
+            <td><button class="btn btn-green approve-request" type="button">Approve</button> <button class="btn btn-red reject-request" type="button">Reject</button></td>
+          </tr>
+          <tr id="noPendingRequests" hidden><td colspan="5">There are no pending requests.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <section class="card finance-delivery-card" id="transactions" aria-labelledby="approvedDeliveryTitle">
+      <h2>Transactions</h2>
+      <h3 id="approvedDeliveryTitle">Approved, ready to deliver</h3>
+      <p class="finance-feedback" id="financeFeedback" role="status" aria-live="polite"></p>
+      <table class="table-big finance-delivery-table" id="approvedDeliveryTable">
+        <thead>
+          <tr><th>#</th><th>Type</th><th>Requester</th><th>Item / Purpose</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr id="noApprovedRequests"><td colspan="7">No approved requests are ready for delivery.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card finance-history-card" id="history" aria-labelledby="financeHistoryTitle">
+      <h2 id="financeHistoryTitle">Finance History</h2>
+      <table class="table-big finance-history-table" id="financeHistoryTable">
+        <thead>
+          <tr><th>#</th><th>Action</th><th>Requester</th><th>Item / Purpose</th><th>Date</th></tr>
+        </thead>
+        <tbody id="financeHistoryRows">
+          <tr id="noFinanceHistory"><td colspan="5">No finance activity yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</section>
+
+<div class="modal-backdrop" id="financeModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="financeModalTitle">
+    <button class="modal-close" id="financeModalClose" type="button" aria-label="Close">&times;</button>
+    <h2 id="financeModalTitle">Request Details</h2>
+    <div id="financeModalContent"></div>
+  </div>
+</div>
+
+<script src="./js/request-store.js"></script>
+<script>
+  const storedName = sessionStorage.getItem("schoolSystemUserName");
+  const userName = !storedName || storedName === "Finance" ? "Office admin" : storedName;
+  const storedRole = sessionStorage.getItem("schoolSystemUserRole") || "Finance";
+  const userRole = storedRole === "Finance" ? "Office admin" : storedRole;
+  document.getElementById("userName").textContent = userName;
+  document.getElementById("userRole").textContent = userRole;
+  document.getElementById("userAvatar").title = userName;
+  const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+  if (profilePhoto) document.getElementById("userAvatar").style.backgroundImage = `url("${profilePhoto}")`;
+
+  const pendingTable = document.getElementById("pendingFinanceRequests");
+  const approvedTable = document.getElementById("approvedDeliveryTable");
+  const pendingCount = document.getElementById("pendingApprovalCount");
+  const completedCount = document.getElementById("completedRequestCount");
+  const noPendingRequests = document.getElementById("noPendingRequests");
+  const noApprovedRequests = document.getElementById("noApprovedRequests");
+  const financeHistoryRows = document.getElementById("financeHistoryRows");
+  const noFinanceHistory = document.getElementById("noFinanceHistory");
+  const financeFeedback = document.getElementById("financeFeedback");
+  const financeModal = document.getElementById("financeModal");
+  const financeModalContent = document.getElementById("financeModalContent");
+  let deliveredCount = 0;
+
+  function getPendingRows() {
+    return [...pendingTable.querySelectorAll("tbody tr[data-request]")];
+  }
+
+  function getApprovedRows() {
+    return [...approvedTable.querySelectorAll("tbody tr[data-request]")];
+  }
+
+  function updateRequestCounts() {
+    const pendingRows = getPendingRows();
+    const approvedRows = getApprovedRows();
+    pendingCount.textContent = String(pendingRows.length);
+    noPendingRequests.hidden = pendingRows.length > 0;
+    noApprovedRequests.hidden = approvedRows.length > 0;
+    completedCount.textContent = String(12 + deliveredCount);
+  }
+
+  function addDetail(label, value) {
+    const paragraph = document.createElement("p");
+    const name = document.createElement("strong");
+    name.textContent = `${label}: `;
+    paragraph.append(name, document.createTextNode(value));
+    financeModalContent.append(paragraph);
+  }
+
+  function addHistoryEntry(row, action) {
+    const historyRow = document.createElement("tr");
+    const values = [
+      row.dataset.request,
+      action,
+      row.dataset.requester,
+      `${row.dataset.amount} - ${row.dataset.purpose}`,
+      new Date().toLocaleDateString()
+    ];
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      historyRow.append(cell);
+    });
+    financeHistoryRows.append(historyRow);
+    noFinanceHistory.hidden = true;
+  }
+
+  function showRequestDetails(row) {
+    financeModalContent.replaceChildren();
+    document.getElementById("financeModalTitle").textContent = row.dataset.request;
+    addDetail("Type", row.cells[1].textContent);
+    addDetail("Requester", row.dataset.requester);
+    addDetail("Item / Purpose", row.dataset.amount + " - " + row.dataset.purpose);
+    addDetail("Date", row.dataset.date);
+    addDetail("Status", "Approved");
+    financeModal.hidden = false;
+  }
+
+  function approveRequest(row) {
+    const approvedRow = buildApprovedRow(row);
+    row.remove();
+    approvedTable.querySelector("tbody").append(approvedRow);
+    if (row.dataset.sharedRequest) {
+      const saved = window.schoolSystemRequestStore.updateRequest(row.dataset.sharedRequest, {
+        status: "Approved"
+      });
+      if (!saved) throw new Error(`Request ${row.dataset.sharedRequest} could not be found.`);
+    }
+    addHistoryEntry(row, "Approved");
+    financeFeedback.textContent = `${row.dataset.request} approved and ready to deliver.`;
+    updateRequestCounts();
+  }
+
+  function buildApprovedRow(row) {
+    const approvedRow = document.createElement("tr");
+    approvedRow.dataset.request = row.dataset.request;
+    approvedRow.dataset.requester = row.dataset.requester;
+    approvedRow.dataset.amount = row.dataset.amount;
+    approvedRow.dataset.purpose = row.dataset.purpose;
+    approvedRow.dataset.date = row.dataset.date;
+    if (row.dataset.sharedRequest) {
+      approvedRow.dataset.sharedRequest = row.dataset.sharedRequest;
+    }
+
+    [row.dataset.request, row.cells[1].textContent, row.dataset.requester].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      approvedRow.append(cell);
+    });
+
+    const purposeCell = document.createElement("td");
+    const amount = document.createElement("strong");
+    amount.textContent = row.dataset.amount;
+    const purpose = document.createElement("span");
+    purpose.className = "request-purpose";
+    purpose.textContent = row.dataset.purpose;
+    purposeCell.append(amount, document.createElement("br"), purpose);
+    approvedRow.append(purposeCell);
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = row.dataset.date;
+    approvedRow.append(dateCell);
+
+    const statusCell = document.createElement("td");
+    const status = document.createElement("span");
+    status.className = "status success";
+    status.textContent = "Approved";
+    statusCell.append(status);
+    approvedRow.append(statusCell);
+
+    const actionsCell = document.createElement("td");
+    const deliveredButton = document.createElement("button");
+    deliveredButton.type = "button";
+    deliveredButton.className = "btn btn-blue";
+    deliveredButton.textContent = "Mark as Delivered";
+    deliveredButton.addEventListener("click", () => {
+      const requestId = approvedRow.dataset.request;
+      if (approvedRow.dataset.sharedRequest) {
+        const saved = window.schoolSystemRequestStore.updateRequest(approvedRow.dataset.sharedRequest, {
+          status: "Delivered"
+        });
+        if (!saved) throw new Error(`Request ${approvedRow.dataset.sharedRequest} could not be found.`);
+      }
+      addHistoryEntry(approvedRow, "Delivered");
+      approvedRow.remove();
+      deliveredCount += 1;
+      financeFeedback.textContent = `${requestId} marked as delivered.`;
+      updateRequestCounts();
+    });
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.className = "btn btn-light";
+    viewButton.textContent = "View";
+    viewButton.addEventListener("click", () => showRequestDetails(approvedRow));
+    actionsCell.append(deliveredButton, document.createTextNode(" "), viewButton);
+    approvedRow.append(actionsCell);
+
+    return approvedRow;
+  }
+
+  function createFinanceRequestRow(request) {
+    const row = document.createElement("tr");
+    row.dataset.sharedRequest = request.id;
+    row.dataset.request = request.id;
+    row.dataset.requester = request.requester;
+    row.dataset.purpose = request.purpose;
+    row.dataset.amount = request.type === "Money" ? `$${request.amount}` : request.item;
+    row.dataset.date = request.date
+      ? new Date(`${request.date}T00:00:00`).toLocaleDateString()
+      : "Not specified";
+
+    [
+      request.id,
+      request.type,
+      request.purpose,
+      request.type === "Money" ? `$${request.amount}` : request.item
+    ].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const actionsCell = document.createElement("td");
+    const approveButton = document.createElement("button");
+    approveButton.type = "button";
+    approveButton.className = "btn btn-green approve-request";
+    approveButton.textContent = "Approve";
+    const rejectButton = document.createElement("button");
+    rejectButton.type = "button";
+    rejectButton.className = "btn btn-red reject-request";
+    rejectButton.textContent = "Reject";
+    actionsCell.append(approveButton, document.createTextNode(" "), rejectButton);
+    row.append(actionsCell);
+    return row;
+  }
+
+  function loadSharedRequests() {
+    document.querySelectorAll("#pendingFinanceRequests tr[data-shared-request], #approvedDeliveryTable tr[data-shared-request]")
+      .forEach(row => row.remove());
+    const requests = window.schoolSystemRequestStore.getRequests();
+    requests.filter(request => request.status === "Pending Finance").forEach(request => {
+      pendingTable.querySelector("tbody").append(createFinanceRequestRow(request));
+    });
+    requests.filter(request => request.status === "Approved").forEach(request => {
+      approvedTable.querySelector("tbody").append(buildApprovedRow(createFinanceRequestRow(request)));
+    });
+    deliveredCount = requests.filter(request => request.status === "Delivered").length;
+    updateRequestCounts();
+  }
+
+  pendingTable.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const row = button.closest("tr[data-request]");
+    if (!row) return;
+
+    if (button.classList.contains("approve-request")) {
+      approveRequest(row);
+    } else if (button.classList.contains("reject-request")) {
+      const requestId = row.dataset.request;
+      if (row.dataset.sharedRequest) {
+        const saved = window.schoolSystemRequestStore.updateRequest(row.dataset.sharedRequest, {
+          status: "Rejected"
+        });
+        if (!saved) throw new Error(`Request ${row.dataset.sharedRequest} could not be found.`);
+      }
+      addHistoryEntry(row, "Rejected");
+      row.remove();
+      financeFeedback.textContent = `${requestId} rejected.`;
+      updateRequestCounts();
+    }
+  });
+  loadSharedRequests();
+  window.addEventListener("storage", event => {
+    if (event.key === "schoolSystemRequests") loadSharedRequests();
+  });
+
+  document.getElementById("financeModalClose").addEventListener("click", () => {
+    financeModal.hidden = true;
+  });
+  financeModal.addEventListener("click", event => {
+    if (event.target === financeModal) financeModal.hidden = true;
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") financeModal.hidden = true;
+  });
+  function updateFinanceNavigation() {
+    const activeSection = window.location.hash.slice(1) || "requests";
+    document.querySelectorAll(".sidebar a[data-nav-section]").forEach(link => {
+      link.classList.toggle("active", link.dataset.navSection === activeSection);
+    });
+  }
+  window.addEventListener("hashchange", updateFinanceNavigation);
+  updateFinanceNavigation();
+  updateRequestCounts();
+</script>
+
+</body>
+</html>

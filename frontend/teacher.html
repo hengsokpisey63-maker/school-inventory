@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard - School Inventory</title>
+  <link rel="stylesheet" href="./assets.css/style.css">
+  <link rel="stylesheet" href="./assets.css/assets.css">  <!-- icons and pictures -->
+</head>
+<body>
+
+<section class="screen" id="teacher">
+  <!-- Sidebar menu -->
+  <nav class="sidebar">
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a href="teacher.html#dashboard" data-nav-section="dashboard"><i class="icon icon-house"></i> Dashboard</a>
+    <a href="new-request.html"><i class="icon icon-file-circle-plus"></i> New Request</a>
+    <a class="active" href="teacher.html#approval-requests" data-nav-section="approval-requests"><i class="icon icon-clipboard-check"></i> Approval Requests</a>
+    <a href="teacher.html#my-requests" data-nav-section="my-requests"><i class="icon icon-list"></i> My Requests</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <i class="icon icon-bars"></i>
+      <div class="user">
+        <i class="icon icon-bell"></i>
+        <span class="avatar avatar-teacher" id="userAvatar" title="Teacher"></span>
+        <span><span id="userName">Teacher</span> <small id="userRole">Teacher</small></span>
+        <i class="icon icon-angle-down"></i>
+      </div>
+    </header>
+
+    <h1 id="dashboard">Teacher Dashboard</h1>
+    <p>Review and approve student requests</p>
+
+    <section class="teacher-section" id="approval-requests" aria-labelledby="approvalRequestsTitle">
+      <h2 id="approvalRequestsTitle">Approval Requests</h2>
+      <p id="teacherActionFeedback" class="teacher-action-feedback" role="status" aria-live="polite"></p>
+      <table class="table-big" id="approvalRequestsTable">
+        <thead>
+          <tr><th>#</th><th>Type</th><th>Requester</th><th>Purpose</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        <tr data-request="REQ-001">
+          <td>REQ-001</td>
+          <td>Material</td>
+          <td>Sokpisey</td>
+          <td>Project Supplies</td>
+          <td>18 Dec 2026</td>
+          <td><span class="status pending">Pending</span></td>
+          <td><button class="btn btn-light" type="button" data-action="view">View</button> <button class="btn btn-green" type="button" data-action="approve">Approve</button> <button class="btn btn-red" type="button" data-action="reject">Reject</button></td>
+        </tr>
+        <tr data-request="REQ-004">
+          <td>REQ-004</td>
+          <td>Money</td>
+          <td>Vichika</td>
+          <td>Study Trip</td>
+          <td>17 Dec 2026</td>
+          <td><span class="status pending">Pending</span></td>
+          <td><button class="btn btn-light" type="button" data-action="view">View</button> <button class="btn btn-green" type="button" data-action="approve">Approve</button> <button class="btn btn-red" type="button" data-action="reject">Reject</button></td>
+        </tr>
+        <tr data-request="REQ-005">
+          <td>REQ-005</td>
+          <td>Material</td>
+          <td>Thida</td>
+          <td>Competition</td>
+          <td>16 Dec 2026</td>
+          <td><span class="status pending">Pending</span></td>
+          <td><button class="btn btn-light" type="button" data-action="view">View</button> <button class="btn btn-green" type="button" data-action="approve">Approve</button> <button class="btn btn-red" type="button" data-action="reject">Reject</button></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card teacher-section teacher-own-requests" id="my-requests" aria-labelledby="myRequestsTitle">
+      <h2 id="myRequestsTitle">My Requests</h2>
+      <table class="table-big" id="teacherRequestsTable">
+        <thead><tr><th>#</th><th>Type</th><th>Item / Purpose</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="teacherRequestsBody">
+          <tr id="noTeacherRequests"><td colspan="5">You have not submitted any requests yet.</td></tr>
+        </tbody>
+      </table>
+      <a class="btn btn-blue teacher-new-request-link" href="new-request.html">Submit a new request</a>
+    </section>
+  </main>
+</section>
+
+<div class="modal-backdrop" id="teacherRequestModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="teacherRequestModalTitle">
+    <button class="modal-close" id="teacherRequestModalClose" type="button" aria-label="Close">&times;</button>
+    <h2 id="teacherRequestModalTitle">Request Details</h2>
+    <div id="teacherRequestModalContent"></div>
+  </div>
+</div>
+
+<script src="./js/request-store.js"></script>
+<script>
+  const userName = sessionStorage.getItem("schoolSystemUserName") || "Teacher";
+  const userRole = sessionStorage.getItem("schoolSystemUserRole") || "Teacher";
+  document.getElementById("userName").textContent = userName;
+  document.getElementById("userRole").textContent = userRole;
+  document.getElementById("userAvatar").title = userName;
+  const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+  if (profilePhoto) document.getElementById("userAvatar").style.backgroundImage = `url("${profilePhoto}")`;
+
+  const approvalRequestsTable = document.getElementById("approvalRequestsTable");
+  const teacherActionFeedback = document.getElementById("teacherActionFeedback");
+  const teacherRequestModal = document.getElementById("teacherRequestModal");
+  const teacherRequestModalContent = document.getElementById("teacherRequestModalContent");
+  const teacherRequestsBody = document.getElementById("teacherRequestsBody");
+  const noTeacherRequests = document.getElementById("noTeacherRequests");
+
+  function addRequestDetail(label, value) {
+    const paragraph = document.createElement("p");
+    const labelElement = document.createElement("strong");
+    labelElement.textContent = `${label}: `;
+    paragraph.append(labelElement, document.createTextNode(value));
+    teacherRequestModalContent.append(paragraph);
+  }
+
+  function showRequestDetails(row) {
+    teacherRequestModalContent.replaceChildren();
+    document.getElementById("teacherRequestModalTitle").textContent = row.cells[0].textContent;
+    ["Type", "Requester", "Purpose", "Date", "Status"].forEach((label, index) => {
+      addRequestDetail(label, row.cells[index + 1].textContent.trim());
+    });
+    teacherRequestModal.hidden = false;
+  }
+
+  approvalRequestsTable.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const row = button.closest("tr[data-request]");
+    if (!row) return;
+
+    if (button.dataset.action === "view") {
+      showRequestDetails(row);
+      return;
+    }
+
+    const approved = button.dataset.action === "approve";
+    const requestId = row.dataset.sharedRequest;
+    if (requestId) {
+      const saved = window.schoolSystemRequestStore.updateRequest(requestId, {
+        status: approved ? "Pending Finance" : "Rejected"
+      });
+      if (!saved) throw new Error(`Request ${requestId} could not be found.`);
+    }
+    const status = row.cells[5].querySelector(".status");
+    status.className = approved ? "status success" : "status danger";
+    status.textContent = approved ? "Approved" : "Rejected";
+    const actionsCell = row.cells[6];
+    const viewButton = actionsCell.querySelector('[data-action="view"]');
+    actionsCell.replaceChildren(viewButton);
+    teacherActionFeedback.textContent = `${row.dataset.request} ${approved ? "approved" : "rejected"}.`;
+  });
+
+  function loadTeacherRequests() {
+    const savedRequests = sessionStorage.getItem("schoolSystemTeacherRequests");
+    const legacyRequests = savedRequests ? JSON.parse(savedRequests) : [];
+    if (!Array.isArray(legacyRequests)) {
+      throw new Error("Saved teacher requests must be a list.");
+    }
+    const username = sessionStorage.getItem("schoolSystemUsername") || userName.toLowerCase();
+    const sharedRequests = window.schoolSystemRequestStore.getRequests().filter(request =>
+      request.requesterRole === "Teacher" &&
+      (request.requesterUsername === username || (!request.requesterUsername && request.requester === userName))
+    );
+    [...legacyRequests, ...sharedRequests].forEach(request => {
+      const row = document.createElement("tr");
+      const item = request.type === "Money" && request.amount
+        ? `$${request.amount}`
+        : request.item || "";
+      [`${request.id}`, request.type, `${item} - ${request.purpose}`, request.date, request.status].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      if (request.requesterRole === "Teacher") row.dataset.sharedRequest = request.id;
+      teacherRequestsBody.append(row);
+    });
+    noTeacherRequests.hidden = legacyRequests.length + sharedRequests.length > 0;
+  }
+  loadTeacherRequests();
+
+  function loadStudentRequests() {
+    document.querySelectorAll("#approvalRequestsTable tr[data-shared-request]").forEach(row => row.remove());
+    window.schoolSystemRequestStore.getRequests()
+      .filter(request => request.requesterRole === "Student" && request.status === "Pending Teacher")
+      .forEach(request => {
+        const row = document.createElement("tr");
+        row.dataset.sharedRequest = request.id;
+        row.dataset.request = request.id;
+        const requestDate = request.date
+          ? new Date(`${request.date}T00:00:00`).toLocaleDateString()
+          : "Not specified";
+        const values = [request.id, request.type, request.requester, request.purpose, requestDate];
+        values.forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = "status pending";
+        status.textContent = "Pending";
+        statusCell.append(status);
+        row.append(statusCell);
+
+        const actionsCell = document.createElement("td");
+        ["view", "approve", "reject"].forEach(action => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.action = action;
+          button.className = action === "approve"
+            ? "btn btn-green"
+            : action === "reject"
+              ? "btn btn-red"
+              : "btn btn-light";
+          button.textContent = action[0].toUpperCase() + action.slice(1);
+          actionsCell.append(button, document.createTextNode(" "));
+        });
+        row.append(actionsCell);
+        approvalRequestsTable.querySelector("tbody").append(row);
+      });
+  }
+  loadStudentRequests();
+  window.addEventListener("storage", event => {
+    if (event.key === "schoolSystemRequests") {
+      loadStudentRequests();
+      teacherRequestsBody.querySelectorAll("tr:not(#noTeacherRequests)").forEach(row => row.remove());
+      loadTeacherRequests();
+    }
+  });
+
+  document.getElementById("teacherRequestModalClose").addEventListener("click", () => {
+    teacherRequestModal.hidden = true;
+  });
+  teacherRequestModal.addEventListener("click", event => {
+    if (event.target === teacherRequestModal) teacherRequestModal.hidden = true;
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") teacherRequestModal.hidden = true;
+  });
+
+  function updateTeacherNavigation() {
+    const activeSection = window.location.hash.slice(1) || "approval-requests";
+    document.querySelectorAll(".sidebar a[data-nav-section]").forEach(link => {
+      link.classList.toggle("active", link.dataset.navSection === activeSection);
+    });
+  }
+  window.addEventListener("hashchange", updateTeacherNavigation);
+  updateTeacherNavigation();
+</script>
+
+</body>
+</html>

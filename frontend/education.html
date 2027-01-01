@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education Dashboard - School Inventory</title>
+    <link rel="stylesheet" href="./assets.css/educaton.css">
+
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar" aria-label="Main navigation">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">S</div>
+                <div>
+                    <div class="brand-name">Student Services</div>
+                    <div class="brand-caption">Request management</div>
+                </div>
+            </div>
+            <div class="nav-label">Workspace</div>
+            <nav class="nav-list" aria-label="Education workspace">
+                <button class="nav-link active" id="queueNav" type="button"><span class="nav-icon"
+                        aria-hidden="true">&#9638;</span> Review requests <span class="nav-count"
+                        id="navPendingCount">0</span></button>
+                <button class="nav-link" id="historyNav" type="button"><span class="nav-icon"
+                        aria-hidden="true">&#8634;</span> Request history</button>
+                <a class="nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">&#128100;</span>
+                    Profile</a>
+                <a class="nav-link" href="index.html"><span class="nav-icon" aria-hidden="true">&#10162;</span>
+                    Logout</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="profile">
+                    <div class="avatar" id="userAvatar" aria-hidden="true">EO</div>
+                    <div>
+                        <div class="profile-name" id="userName">Education Office</div>
+                        <div class="profile-role" id="userRole">Education</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="breadcrumbs">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumbPage">Review
+                        requests</strong></div>
+                <div class="topbar-right">
+                    <span class="office-tag">Education role</span>
+                    <span class="today" id="todayLabel"></span>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="page-heading">
+                    <div>
+                        <h1 id="pageTitle">Student request review</h1>
+                        <p class="subtitle" id="pageSubtitle">Check request details and any recorded signatures, then
+                            forward
+                            eligible requests to Finance.</p>
+                    </div>
+                    <span class="period">Student requests only</span>
+                </div>
+
+                <section class="summary-grid" aria-label="Request summary">
+                    <article class="summary-card">
+                        <div class="summary-icon" aria-hidden="true">&#9776;</div>
+                        <div>
+                            <div class="summary-label">Awaiting your review</div>
+                            <div class="summary-value" id="pendingTotal">0</div>
+                        </div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon green" aria-hidden="true">&#10132;</div>
+                        <div>
+                            <div class="summary-label">Forwarded to Finance</div>
+                            <div class="summary-value" id="forwardedTotal">0</div>
+                        </div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon amber" aria-hidden="true">&#8634;</div>
+                        <div>
+                            <div class="summary-label">Rejected</div>
+                            <div class="summary-value" id="rejectedTotal">0</div>
+                        </div>
+                    </article>
+                </section>
+
+                <div class="workflow-note">
+                    <span aria-hidden="true">&#9432;</span>
+                    <div><strong>Education review policy:</strong> You may review, reject with a reason, or forward a
+                        student request to Finance. Requests with signature records need all required signatures before
+                        forwarding. Final approval and payment decisions are handled by Finance. Teacher requests go
+                        directly to Finance and are not part of this queue.</div>
+                </div>
+
+                <section class="section-card queue-view" id="queueView" aria-labelledby="queueTitle">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title" id="queueTitle">Requests awaiting review</h2>
+                            <p class="section-hint">Open a request to inspect its information and any recorded
+                                signatures before
+                                taking action.</p>
+                        </div>
+                        <div class="table-tools">
+                            <input class="search" id="queueSearch" type="search"
+                                placeholder="Search student or request ID" aria-label="Search requests">
+                            <select class="filter-select" id="typeFilter" aria-label="Filter by request type">
+                                <option value="all">All types</option>
+                                <option value="Money">Money</option>
+                                <option value="Material">Material</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Request / Student</th>
+                                    <th>Type</th>
+                                    <th>Submitted</th>
+                                    <th>Signatures</th>
+                                    <th>Amount / items</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queueRows"></tbody>
+                        </table>
+                        <div class="empty-state" id="queueEmpty" hidden><strong>No requests to review</strong>New
+                            student requests will appear here.</div>
+                    </div>
+                    <div class="table-footer"><span id="queueCount">0 requests</span><span>Education review queue</span>
+                    </div>
+                </section>
+
+                <section class="section-card history-view" id="historyView" aria-labelledby="historyTitle">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title" id="historyTitle">Request history</h2>
+                            <p class="section-hint">Previously forwarded to Finance or rejected by Education.</p>
+                        </div>
+                        <div class="table-tools">
+                            <input class="search" id="historySearch" type="search" placeholder="Search history"
+                                aria-label="Search request history">
+                            <select class="filter-select" id="historyFilter" aria-label="Filter history by outcome">
+                                <option value="all">All outcomes</option>
+                                <option value="forwarded">Forwarded</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Request / Student</th>
+                                    <th>Type</th>
+                                    <th>Submitted</th>
+                                    <th>Outcome</th>
+                                    <th>Amount / items</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyRows"></tbody>
+                        </table>
+                        <div class="empty-state" id="historyEmpty" hidden><strong>No history found</strong>Completed
+                            reviews will appear here.</div>
+                    </div>
+                    <div class="table-footer"><span id="historyCount">0 requests</span><span>Education review
+                            history</span></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div>
+                    <h2 class="dialog-title" id="detailTitle">Request details</h2>
+                    <p class="dialog-subtitle" id="detailSubtitle"></p>
+                </div>
+                <button class="close-button" type="button" data-close="detailOverlay"
+                    aria-label="Close details">&times;</button>
+            </div>
+            <div class="dialog-body" id="detailBody"></div>
+            <div class="dialog-footer" id="detailActions"></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="rejectOverlay" role="dialog" aria-modal="true" aria-labelledby="rejectTitle">
+        <form class="dialog small" id="rejectForm">
+            <div class="dialog-header">
+                <div>
+                    <h2 class="dialog-title" id="rejectTitle">Reject request</h2>
+                    <p class="dialog-subtitle" id="rejectSubtitle">A reason is required and will be saved with this
+                        request.</p>
+                </div>
+                <button class="close-button" type="button" data-close="rejectOverlay"
+                    aria-label="Close rejection dialog">&times;</button>
+            </div>
+            <div class="dialog-body">
+                <label class="reason-label" for="rejectReason">Reason for rejection <span
+                        aria-hidden="true">*</span></label>
+                <textarea id="rejectReason" name="reason" required maxlength="1000"
+                    placeholder="Explain why this request is being rejected..."
+                    aria-describedby="reasonHint"></textarea>
+                <div class="field-hint" id="reasonHint">The student can use this feedback to understand the decision.
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button class="button secondary" type="button" data-close="rejectOverlay">Cancel</button>
+                <button class="button danger" type="submit">Confirm rejection</button>
+            </div>
+        </form>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./js/request-store.js"></script>
+    <script>
+        let requests = loadEducationRequests();
+        let rejectingRequestId = "";
+        let toastTimeout;
+
+        function loadEducationRequests() {
+            return window.schoolSystemRequestStore.getRequests()
+                .filter(function (request) {
+                    return request.requesterRole === "Student" &&
+                        (request.status === "Pending Education" ||
+                            request.educationStatus === "Forwarded" ||
+                            request.educationStatus === "Rejected");
+                })
+                .map(function (request) {
+                    return {
+                        id: request.id,
+                        student: request.requester,
+                        studentId: request.studentId || "ID not provided",
+                        department: request.department || "Department not provided",
+                        type: request.type,
+                        date: request.date,
+                        value: request.type === "Money" ? "$" + request.amount : request.item,
+                        purpose: request.purpose,
+                        signatures: Array.isArray(request.signatures) ? request.signatures : [],
+                        status: request.educationStatus === "Forwarded"
+                            ? "forwarded"
+                            : request.educationStatus === "Rejected"
+                                ? "rejected"
+                                : "pending",
+                        rejectionReason: request.rejectionReason || ""
+                    };
+                });
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, function (character) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+            });
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return "Not specified";
+            const date = new Date(dateString + "T00:00:00");
+            return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(date);
+        }
+
+        function showToast(message, isError) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.toggle("error", Boolean(isError));
+            toast.classList.add("show");
+            window.clearTimeout(toastTimeout);
+            toastTimeout = window.setTimeout(function () { toast.classList.remove("show"); }, 3500);
+        }
+
+        function matchesSearch(request, query) {
+            const text = [request.id, request.student, request.studentId, request.department, request.type].join(" ").toLowerCase();
+            return text.includes(query.trim().toLowerCase());
+        }
+
+        function signatureSummary(request) {
+            if (request.signatures.length === 0) {
+                return '<span class="signature-wait">Not provided</span>';
+            }
+            const signed = request.signatures.filter(function (signature) { return signature.status === "Signed"; }).length;
+            return '<span class="' + (signed === request.signatures.length ? "signature-check" : "signature-wait") + '">' +
+                signed + " / " + request.signatures.length + " signed</span>";
+        }
+
+        function hasAllSignatures(request) {
+            return request.signatures.length === 0 || request.signatures.every(function (signature) {
+                return signature.status === "Signed";
+            });
+        }
+
+        function requestCells(request, history) {
+            const type = '<span class="type-pill">' + escapeHtml(request.type) + "</span>";
+            const requestLabel = '<div class="request-id">' + escapeHtml(request.id) + '</div><div class="request-name">' + escapeHtml(request.student) +
+                '</div><div class="request-sub">' + escapeHtml(request.studentId) + " &middot; " + escapeHtml(request.department) + "</div>";
+            const detailButton = '<button class="button secondary" type="button" data-action="details" data-id="' + escapeHtml(request.id) + '">Details</button>';
+            if (history) {
+                const outcome = request.status === "forwarded"
+                    ? '<span class="status-pill forwarded">Forwarded to Finance</span>'
+                    : '<span class="status-pill rejected">Rejected</span>';
+                return "<td>" + requestLabel + "</td><td>" + type + "</td><td>" + formatDate(request.date) +
+                    "</td><td>" + outcome + "</td><td>" + escapeHtml(request.value) + "</td><td>" + detailButton + "</td>";
+            }
+            const rejectButton = '<button class="button danger" type="button" data-action="reject" data-id="' + escapeHtml(request.id) + '">Reject</button>';
+            const forwardButton = '<button class="button primary" type="button" data-action="forward" data-id="' + escapeHtml(request.id) +
+                '"' + (hasAllSignatures(request) ? "" : ' disabled title="Required signatures are incomplete"') + ">Forward</button>";
+            return "<td>" + requestLabel + "</td><td>" + type + "</td><td>" + formatDate(request.date) +
+                "</td><td>" + signatureSummary(request) + "</td><td>" + escapeHtml(request.value) +
+                '</td><td><div class="row-actions">' + detailButton + rejectButton + forwardButton + "</div></td>";
+        }
+
+        function renderTable(rowsElement, emptyElement, countElement, items, history) {
+            rowsElement.innerHTML = items.map(function (request) {
+                return "<tr>" + requestCells(request, history) + "</tr>";
+            }).join("");
+            emptyElement.hidden = items.length > 0;
+            rowsElement.closest(".table-wrap").querySelector("table").hidden = items.length === 0;
+            countElement.textContent = items.length + (items.length === 1 ? " request" : " requests");
+        }
+
+        function render() {
+            const pending = requests.filter(function (request) { return request.status === "pending"; });
+            const forwarded = requests.filter(function (request) { return request.status === "forwarded"; });
+            const rejected = requests.filter(function (request) { return request.status === "rejected"; });
+            document.getElementById("pendingTotal").textContent = pending.length;
+            document.getElementById("forwardedTotal").textContent = forwarded.length;
+            document.getElementById("rejectedTotal").textContent = rejected.length;
+            document.getElementById("navPendingCount").textContent = pending.length;
+
+            const queueItems = pending.filter(function (request) {
+                const typeMatches = document.getElementById("typeFilter").value === "all" ||
+                    request.type === document.getElementById("typeFilter").value;
+                return typeMatches && matchesSearch(request, document.getElementById("queueSearch").value);
+            });
+            renderTable(document.getElementById("queueRows"), document.getElementById("queueEmpty"),
+                document.getElementById("queueCount"), queueItems, false);
+
+            const outcome = document.getElementById("historyFilter").value;
+            const historyItems = requests.filter(function (request) {
+                const outcomeMatches = request.status !== "pending" && (outcome === "all" || request.status === outcome);
+                return outcomeMatches && matchesSearch(request, document.getElementById("historySearch").value);
+            }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+            renderTable(document.getElementById("historyRows"), document.getElementById("historyEmpty"),
+                document.getElementById("historyCount"), historyItems, true);
+        }
+
+        function openDetails(requestId) {
+            const request = requests.find(function (item) { return item.id === requestId; });
+            if (!request) return;
+            document.getElementById("detailTitle").textContent = "Request " + request.id;
+            document.getElementById("detailSubtitle").textContent = request.student + " · " + request.type + " request";
+            const signatures = request.signatures.map(function (signature) {
+                const signed = signature.status === "Signed";
+                const detail = signed
+                    ? escapeHtml(signature.signedBy) + " · " + formatDate(signature.date)
+                    : "Awaiting signature";
+                return '<div class="signature-row"><span>' + escapeHtml(signature.name) + "</span><strong class='" +
+                    (signed ? "signature-check" : "signature-wait") + "'>" + detail + "</strong></div>";
+            }).join("");
+            const signatureList = signatures || '<div class="signature-row"><span>No signatures provided</span></div>';
+            const statusText = request.status === "pending" ? "Awaiting Education review" :
+                request.status === "forwarded" ? "Forwarded to Finance" : "Rejected by Education";
+            const reason = request.status === "rejected"
+                ? '<div class="detail-item wide"><div class="detail-label">Rejection reason</div><div class="detail-value">' + escapeHtml(request.rejectionReason) + "</div></div>"
+                : "";
+            const signatureWarning = request.status === "pending" && !hasAllSignatures(request)
+                ? '<div class="detail-item wide"><div class="signature-warning">Required signatures are incomplete. This request cannot be forwarded to Finance yet.</div></div>'
+                : "";
+            document.getElementById("detailBody").innerHTML =
+                '<div class="detail-grid">' +
+                '<div class="detail-item"><div class="detail-label">Student</div><div class="detail-value">' + escapeHtml(request.student) + " (" + escapeHtml(request.studentId) + ")</div></div>" +
+                '<div class="detail-item"><div class="detail-label">Department</div><div class="detail-value">' + escapeHtml(request.department) + "</div></div>" +
+                '<div class="detail-item"><div class="detail-label">Request type</div><div class="detail-value">' + escapeHtml(request.type) + "</div></div>" +
+                '<div class="detail-item"><div class="detail-label">Amount / items</div><div class="detail-value">' + escapeHtml(request.value) + "</div></div>" +
+                '<div class="detail-item"><div class="detail-label">Submitted</div><div class="detail-value">' + formatDate(request.date) + "</div></div>" +
+                '<div class="detail-item"><div class="detail-label">Current status</div><div class="detail-value">' + statusText + "</div></div>" +
+                '<div class="detail-item wide"><div class="detail-label">Request purpose</div><div class="detail-value">' + escapeHtml(request.purpose) + "</div></div>" +
+                '<div class="detail-item wide"><div class="detail-label">Signatures</div><div class="signature-list">' + signatureList + "</div></div>" +
+                signatureWarning +
+                reason +
+                "</div>";
+            const actions = document.getElementById("detailActions");
+            if (request.status === "pending") {
+                actions.innerHTML =
+                    '<button class="button secondary" type="button" data-close="detailOverlay">Close</button>' +
+                    '<button class="button danger" type="button" data-action="reject" data-id="' + escapeHtml(request.id) + '">Reject</button>' +
+                    '<button class="button primary" type="button" data-action="forward" data-id="' + escapeHtml(request.id) + '"' +
+                    (hasAllSignatures(request) ? "" : ' disabled title="Required signatures are incomplete"') + ">Forward to Finance</button>";
+            } else {
+                actions.innerHTML = '<button class="button secondary" type="button" data-close="detailOverlay">Close</button>';
+            }
+            document.getElementById("detailOverlay").classList.add("open");
+        }
+
+        function forwardRequest(requestId) {
+            const request = requests.find(function (item) { return item.id === requestId; });
+            if (!request || request.status !== "pending") return;
+            if (!hasAllSignatures(request)) {
+                showToast("Complete all required signatures before forwarding this request.", true);
+                return;
+            }
+            const updated = window.schoolSystemRequestStore.updateRequest(requestId, {
+                status: "Pending Finance",
+                educationStatus: "Forwarded"
+            });
+            if (!updated) throw new Error("Request " + requestId + " could not be found.");
+            requests = loadEducationRequests();
+            render();
+            closeOverlay("detailOverlay");
+            showToast("Request forwarded to Finance.");
+        }
+
+        function openReject(requestId) {
+            const request = requests.find(function (item) { return item.id === requestId; });
+            if (!request || request.status !== "pending") return;
+            rejectingRequestId = requestId;
+            document.getElementById("rejectSubtitle").textContent = request.id + " · " + request.student;
+            document.getElementById("rejectReason").value = "";
+            closeOverlay("detailOverlay");
+            document.getElementById("rejectOverlay").classList.add("open");
+            document.getElementById("rejectReason").focus();
+        }
+
+        function closeOverlay(overlayId) {
+            document.getElementById(overlayId).classList.remove("open");
+        }
+
+        function showHistory(show) {
+            document.getElementById("queueView").classList.toggle("hidden", show);
+            document.getElementById("historyView").classList.toggle("visible", show);
+            document.getElementById("queueNav").classList.toggle("active", !show);
+            document.getElementById("historyNav").classList.toggle("active", show);
+            document.getElementById("breadcrumbPage").textContent = show ? "Request history" : "Review requests";
+            document.getElementById("pageTitle").textContent = show ? "Request history" : "Student request review";
+            document.getElementById("pageSubtitle").textContent = show
+                ? "Review student requests previously forwarded to Finance or rejected by Education."
+                : "Check request details and any recorded signatures, then forward eligible requests to Finance.";
+        }
+
+        document.getElementById("queueSearch").addEventListener("input", render);
+        document.getElementById("typeFilter").addEventListener("change", render);
+        document.getElementById("historySearch").addEventListener("input", render);
+        document.getElementById("historyFilter").addEventListener("change", render);
+        document.getElementById("queueNav").addEventListener("click", function () { showHistory(false); });
+        document.getElementById("historyNav").addEventListener("click", function () { showHistory(true); });
+
+        document.addEventListener("click", function (event) {
+            const target = event.target.closest("[data-action], [data-close]");
+            if (!target) return;
+            if (target.dataset.close) {
+                closeOverlay(target.dataset.close);
+                return;
+            }
+            if (target.dataset.action === "details") openDetails(target.dataset.id);
+            if (target.dataset.action === "forward") forwardRequest(target.dataset.id);
+            if (target.dataset.action === "reject") openReject(target.dataset.id);
+        });
+
+        document.querySelectorAll(".overlay").forEach(function (overlay) {
+            overlay.addEventListener("click", function (event) {
+                if (event.target === overlay) closeOverlay(overlay.id);
+            });
+        });
+
+        document.getElementById("rejectForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const reasonField = document.getElementById("rejectReason");
+            const reason = reasonField.value.trim();
+            if (!reason) {
+                reasonField.setCustomValidity("Enter a reason before rejecting this request.");
+                reasonField.reportValidity();
+                return;
+            }
+            reasonField.setCustomValidity("");
+            const request = requests.find(function (item) { return item.id === rejectingRequestId; });
+            if (!request || request.status !== "pending") {
+                closeOverlay("rejectOverlay");
+                showToast("This request is no longer awaiting Education review.", true);
+                return;
+            }
+            const updated = window.schoolSystemRequestStore.updateRequest(rejectingRequestId, {
+                status: "Rejected",
+                educationStatus: "Rejected",
+                rejectionReason: reason
+            });
+            if (!updated) throw new Error("Request " + rejectingRequestId + " could not be found.");
+            requests = loadEducationRequests();
+            render();
+            closeOverlay("rejectOverlay");
+            showToast("Request rejected. The reason was saved.");
+        });
+
+        document.getElementById("rejectReason").addEventListener("input", function (event) {
+            event.target.setCustomValidity("");
+        });
+
+        document.getElementById("todayLabel").textContent =
+            new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date());
+
+        const userName = sessionStorage.getItem("schoolSystemUserName") || "Education Office";
+        const userRole = sessionStorage.getItem("schoolSystemUserRole") || "Education";
+        document.getElementById("userName").textContent = userName;
+        document.getElementById("userRole").textContent = userRole;
+        document.getElementById("userAvatar").textContent = userName.trim().split(/\s+/)
+            .filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "U";
+        const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+        if (profilePhoto) {
+            document.getElementById("userAvatar").style.backgroundImage = 'url("' + profilePhoto + '")';
+            document.getElementById("userAvatar").style.backgroundSize = "cover";
+            document.getElementById("userAvatar").style.backgroundPosition = "center";
+        }
+
+        window.addEventListener("storage", function (event) {
+            if (event.key === "schoolSystemRequests") {
+                requests = loadEducationRequests();
+                render();
+            }
+        });
+        render();
+    </script>
+</body>
+
+</html>

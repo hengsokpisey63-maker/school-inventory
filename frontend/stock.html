@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materials & Stock - School Inventory</title>
+  <link rel="stylesheet" href="./assets.css/style.css">
+  <link rel="stylesheet" href="./assets.css/assets.css">  <!-- icons and pictures -->
+</head>
+<body>
+
+<section class="screen" id="stock">
+  <!-- Sidebar menu -->
+  <nav class="sidebar">
+    <div class="logo"><i class="icon icon-graduation-cap"></i>School Inventory</div>
+    <a href="stock.html#materials" data-nav-section="materials"><i class="icon icon-box"></i> Materials</a>
+    <a class="active" href="stock.html#stock-management" data-nav-section="stock-management"><i class="icon icon-boxes-stacked"></i> Stock Management</a>
+    <a href="finance.html#requests"><i class="icon icon-clipboard-list"></i> Requests</a>
+    <a href="finance.html#transactions"><i class="icon icon-right-left"></i> Transactions</a>
+    <a href="finance.html#history"><i class="icon icon-clock-rotate-left"></i> History</a>
+    <a href="profile.html"><i class="icon icon-user"></i> Profile</a>
+    <a href="index.html"><i class="icon icon-right-from-bracket"></i> Logout</a>
+  </nav>
+
+  <main class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <i class="icon icon-bars"></i>
+      <div class="user">
+        <i class="icon icon-bell"></i>
+        <span class="avatar avatar-finance" id="userAvatar" title="Office admin"></span>
+        <span><span id="userName">Office admin</span> <small id="userRole">Office admin</small></span>
+        <i class="icon icon-angle-down"></i>
+      </div>
+    </header>
+
+    <h1>Materials &amp; Stock Management</h1>
+    <section class="card stock-page-section" id="materials">
+      <div class="title-line">
+        <h2>Materials</h2>
+        <button class="btn btn-blue" id="addMaterialButton" type="button"><i class="icon icon-plus"></i> Add Material</button>
+      </div>
+      <p>Browse the materials available to the school.</p>
+      <p id="materialFeedback" role="status" aria-live="polite"></p>
+      <table class="table-big">
+        <thead><tr><th>#</th><th>Material</th><th>Category</th></tr></thead>
+        <tbody id="materialsBody">
+        <tr><td>MAT-001</td><td>Pen</td><td>Stationery</td></tr>
+        <tr><td>MAT-002</td><td>Paper</td><td>Stationery</td></tr>
+        <tr><td>MAT-003</td><td>Marker</td><td>Stationery</td></tr>
+        <tr><td>MAT-004</td><td>Flipchart</td><td>Equipment</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card stock-page-section" id="stock-management">
+      <h2>Stock Management</h2>
+      <p>Manage school material quantities and stock levels.</p>
+      <table class="table-big">
+        <thead><tr><th>#</th><th>Material</th><th>Category</th><th>Current Stock</th><th>Minimum Level</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="stockBody">
+        <tr>
+          <td>MAT-001</td>
+          <td>Pen</td>
+          <td>Stationery</td>
+          <td>50</td>
+          <td>10</td>
+          <td><span class="status success">In Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        <tr>
+          <td>MAT-002</td>
+          <td>Paper</td>
+          <td>Stationery</td>
+          <td><span class="text-red">5</span></td>
+          <td>10</td>
+          <td><span class="status pending">Low Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        <tr>
+          <td>MAT-003</td>
+          <td>Marker</td>
+          <td>Stationery</td>
+          <td>30</td>
+          <td>10</td>
+          <td><span class="status success">In Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        <tr>
+          <td>MAT-004</td>
+          <td>Flipchart</td>
+          <td>Equipment</td>
+          <td>8</td>
+          <td>5</td>
+          <td><span class="status success">In Stock</span></td>
+          <td><button class="btn btn-outline"><i class="icon icon-pen"></i> Edit</button> <button class="btn btn-delete"><i class="icon icon-trash"></i> Delete</button></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</section>
+
+<div class="modal-backdrop" id="addMaterialModal" hidden>
+  <div class="modal stock-material-modal" role="dialog" aria-modal="true" aria-labelledby="addMaterialTitle">
+    <button class="modal-close" id="closeMaterialModal" type="button" aria-label="Close">&times;</button>
+    <h2 id="addMaterialTitle">Add Material</h2>
+    <form id="addMaterialForm">
+      <div class="stock-material-fields">
+        <label>Material name
+          <input id="materialName" name="name" type="text" required>
+        </label>
+        <label>Category
+          <input id="materialCategory" name="category" type="text" required>
+        </label>
+        <label>Current stock
+          <input id="materialStock" name="stock" type="number" min="0" step="1" value="0" required>
+        </label>
+        <label>Minimum level
+          <input id="materialMinimum" name="minimum" type="number" min="0" step="1" value="0" required>
+        </label>
+      </div>
+      <p id="addMaterialFeedback" class="stock-material-feedback" role="alert"></p>
+      <div class="stock-material-actions">
+        <button class="btn btn-light" id="cancelMaterialButton" type="button">Cancel</button>
+        <button class="btn btn-blue" type="submit">Save Material</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const storedName = sessionStorage.getItem("schoolSystemUserName");
+  const userName = !storedName || storedName === "Finance" ? "Office admin" : storedName;
+  const storedRole = sessionStorage.getItem("schoolSystemUserRole") || "Finance";
+  const userRole = storedRole === "Finance" ? "Office admin" : storedRole;
+  document.getElementById("userName").textContent = userName;
+  document.getElementById("userRole").textContent = userRole;
+  document.getElementById("userAvatar").title = userName;
+  const profilePhoto = sessionStorage.getItem("schoolSystemProfilePhoto");
+  if (profilePhoto) document.getElementById("userAvatar").style.backgroundImage = `url("${profilePhoto}")`;
+
+  const materialsStorageKey = "schoolSystemMaterials";
+  const materialsBody = document.getElementById("materialsBody");
+  const stockBody = document.getElementById("stockBody");
+  const addMaterialModal = document.getElementById("addMaterialModal");
+  const addMaterialForm = document.getElementById("addMaterialForm");
+  const addMaterialFeedback = document.getElementById("addMaterialFeedback");
+
+  function getSavedMaterials() {
+    const savedMaterials = localStorage.getItem(materialsStorageKey);
+    if (savedMaterials === null) return [];
+    const materials = JSON.parse(savedMaterials);
+    if (!Array.isArray(materials)) throw new Error("Saved materials must be a list.");
+    return materials;
+  }
+
+  function createMaterialRows(material) {
+    const materialRow = document.createElement("tr");
+    [material.id, material.name, material.category].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      materialRow.append(cell);
+    });
+    materialsBody.append(materialRow);
+
+    const stockRow = document.createElement("tr");
+    [material.id, material.name, material.category, String(material.stock), String(material.minimum)].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      stockRow.append(cell);
+    });
+    const statusCell = document.createElement("td");
+    const status = document.createElement("span");
+    const isLowStock = material.stock <= material.minimum;
+    status.className = `status ${isLowStock ? "pending" : "success"}`;
+    status.textContent = isLowStock ? "Low Stock" : "In Stock";
+    statusCell.append(status);
+    stockRow.append(statusCell);
+
+    const actionsCell = document.createElement("td");
+    actionsCell.textContent = "Added";
+    stockRow.append(actionsCell);
+    stockBody.append(stockRow);
+  }
+
+  try {
+    getSavedMaterials().forEach(createMaterialRows);
+  } catch (error) {
+    document.getElementById("materialFeedback").textContent = "Saved materials could not be loaded. Please check browser storage.";
+    throw error;
+  }
+
+  function closeAddMaterialModal() {
+    addMaterialModal.hidden = true;
+    addMaterialForm.reset();
+    addMaterialFeedback.textContent = "";
+  }
+
+  document.getElementById("addMaterialButton").addEventListener("click", () => {
+    addMaterialModal.hidden = false;
+    document.getElementById("materialName").focus();
+  });
+  document.getElementById("closeMaterialModal").addEventListener("click", closeAddMaterialModal);
+  document.getElementById("cancelMaterialButton").addEventListener("click", closeAddMaterialModal);
+  addMaterialModal.addEventListener("click", event => {
+    if (event.target === addMaterialModal) closeAddMaterialModal();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !addMaterialModal.hidden) closeAddMaterialModal();
+  });
+
+  addMaterialForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const name = document.getElementById("materialName").value.trim();
+    const category = document.getElementById("materialCategory").value.trim();
+    const stock = Number(document.getElementById("materialStock").value);
+    const minimum = Number(document.getElementById("materialMinimum").value);
+    if (!name || !category || !Number.isInteger(stock) || stock < 0 || !Number.isInteger(minimum) || minimum < 0) {
+      addMaterialFeedback.textContent = "Enter a material name, category, and valid non-negative whole-number stock levels.";
+      return;
+    }
+
+    const currentMaterials = getSavedMaterials();
+    const existingIds = [...materialsBody.rows].map(row => Number(row.cells[0].textContent.replace("MAT-", "")));
+    const nextId = Math.max(0, ...existingIds) + 1;
+    const material = { id: `MAT-${String(nextId).padStart(3, "0")}`, name, category, stock, minimum };
+    try {
+      localStorage.setItem(materialsStorageKey, JSON.stringify([...currentMaterials, material]));
+    } catch (error) {
+      addMaterialFeedback.textContent = "The material could not be saved in this browser. Check available storage and try again.";
+      return;
+    }
+
+    createMaterialRows(material);
+    document.getElementById("materialFeedback").textContent = `${material.name} added to materials and stock.`;
+    closeAddMaterialModal();
+  });
+
+  function updateStockNavigation() {
+    const activeSection = window.location.hash.slice(1) || "stock-management";
+    document.querySelectorAll(".sidebar a[data-nav-section]").forEach(link => {
+      link.classList.toggle("active", link.dataset.navSection === activeSection);
+    });
+  }
+  window.addEventListener("hashchange", updateStockNavigation);
+  updateStockNavigation();
+</script>
+
+</body>
+</html>
