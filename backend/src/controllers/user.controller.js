@@ -2,12 +2,12 @@
 const bcrypt = require("bcryptjs");
 const userModel = require("../models/user.model");
 
-// Only allow these five roles
+// Allow these five user roles
 const allowedRoles = ["student", "teacher", "education", "finance", "admin"];
 
-// Only allow school email addresses
-const isValidSchoolEmail = (email) => {
-    return /^[^\s@]+@fellow\.passerellesnumeriques\.org$/i.test(email);
+// Validate general email addresses, including Gmail and school emails
+const isValidEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
 
 // Get all users
@@ -69,20 +69,43 @@ const createUser = async (req, res) => {
     try {
         const { full_name, email, password, role } = req.body;
 
-        if (!full_name || !email || !password || !role) {
+        // Check required fields
+        if (
+            typeof full_name !== "string" ||
+            !full_name.trim() ||
+            typeof email !== "string" ||
+            !email.trim() ||
+            typeof password !== "string" ||
+            !password ||
+            typeof role !== "string" ||
+            !role
+        ) {
             return res.status(400).json({
                 status: "error",
                 message: "All fields are required"
             });
         }
 
-        if (!isValidSchoolEmail(email)) {
+        const cleanName = full_name.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        // Validate full name
+        if (cleanName.length > 100) {
             return res.status(400).json({
                 status: "error",
-                message: "Please use a valid school email address"
+                message: "Full name must not exceed 100 characters"
             });
         }
 
+        // Validate email
+        if (!isValidEmail(cleanEmail)) {
+            return res.status(400).json({
+                status: "error",
+                message: "Please provide a valid email address"
+            });
+        }
+
+        // Validate role
         if (!allowedRoles.includes(role)) {
             return res.status(400).json({
                 status: "error",
@@ -90,6 +113,7 @@ const createUser = async (req, res) => {
             });
         }
 
+        // Validate password
         if (password.length < 8) {
             return res.status(400).json({
                 status: "error",
@@ -97,11 +121,12 @@ const createUser = async (req, res) => {
             });
         }
 
+        // Hash password before saving
         const password_hash = await bcrypt.hash(password, 10);
 
         const user = await userModel.createUser({
-            full_name: full_name.trim(),
-            email: email.trim().toLowerCase(),
+            full_name: cleanName,
+            email: cleanEmail,
             password_hash,
             role
         });
@@ -134,6 +159,7 @@ const updateUser = async (req, res) => {
         const { id } = req.params;
         const { full_name, email, role } = req.body;
 
+        // Validate user ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 status: "error",
@@ -141,20 +167,41 @@ const updateUser = async (req, res) => {
             });
         }
 
-        if (!full_name || !email || !role) {
+        // Check required fields
+        if (
+            typeof full_name !== "string" ||
+            !full_name.trim() ||
+            typeof email !== "string" ||
+            !email.trim() ||
+            typeof role !== "string" ||
+            !role
+        ) {
             return res.status(400).json({
                 status: "error",
                 message: "Full name, email, and role are required"
             });
         }
 
-        if (!isValidSchoolEmail(email)) {
+        const cleanName = full_name.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        // Validate full name
+        if (cleanName.length > 100) {
             return res.status(400).json({
                 status: "error",
-                message: "Please use a valid school email address"
+                message: "Full name must not exceed 100 characters"
             });
         }
 
+        // Validate email
+        if (!isValidEmail(cleanEmail)) {
+            return res.status(400).json({
+                status: "error",
+                message: "Please provide a valid email address"
+            });
+        }
+
+        // Validate role
         if (!allowedRoles.includes(role)) {
             return res.status(400).json({
                 status: "error",
@@ -163,8 +210,8 @@ const updateUser = async (req, res) => {
         }
 
         const user = await userModel.updateUser(id, {
-            full_name: full_name.trim(),
-            email: email.trim().toLowerCase(),
+            full_name: cleanName,
+            email: cleanEmail,
             role
         });
 
@@ -203,6 +250,7 @@ const updateUserStatus = async (req, res) => {
         const { id } = req.params;
         const { is_active } = req.body;
 
+        // Validate user ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 status: "error",
@@ -210,6 +258,7 @@ const updateUserStatus = async (req, res) => {
             });
         }
 
+        // Validate account status
         if (typeof is_active !== "boolean") {
             return res.status(400).json({
                 status: "error",
@@ -241,6 +290,7 @@ const updateUserStatus = async (req, res) => {
     }
 };
 
+// Export controller functions
 module.exports = {
     getAllUsers,
     getUserById,
