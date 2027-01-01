@@ -1,5 +1,6 @@
 
 const express = require("express");
+const cors = require("cors");
 
 // Import routes
 const materialRoutes = require("./routes/material.routes");
@@ -13,6 +14,7 @@ const stockRoutes = require("./routes/stock.routes");
 const app = express();
 
 // Middleware
+app.use(cors());
 app.use(express.json());
 
 // Home route
