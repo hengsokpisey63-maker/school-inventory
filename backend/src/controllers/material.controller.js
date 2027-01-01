@@ -64,7 +64,8 @@ const createMaterial = async (req, res) => {
             name,
             description,
             quantity_on_hand,
-            minimum_stock
+            minimum_stock,
+            unit
         } = req.body;
 
         if (
@@ -84,6 +85,8 @@ const createMaterial = async (req, res) => {
             ? 5
             : Number(minimum_stock);
 
+        const materialUnit = unit === undefined ? "pieces" : unit;
+
         if (
             !Number.isInteger(quantity) ||
             quantity < 0 ||
@@ -96,11 +99,23 @@ const createMaterial = async (req, res) => {
             });
         }
 
+        if (
+            typeof materialUnit !== "string" ||
+            !materialUnit.trim() ||
+            materialUnit.trim().length > 30
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "Unit must be a non-empty text with a maximum of 30 characters"
+            });
+        }
+
         const material = await materialModel.createMaterial({
             name: name.trim(),
             description: description || null,
             quantity_on_hand: quantity,
-            minimum_stock: minimum
+            minimum_stock: minimum,
+            unit: materialUnit.trim()
         });
 
         res.status(201).json({
@@ -130,7 +145,6 @@ const updateMaterial = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Validate material ID
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 status: "error",
@@ -142,10 +156,10 @@ const updateMaterial = async (req, res) => {
             name,
             description,
             quantity_on_hand,
-            minimum_stock
+            minimum_stock,
+            unit
         } = req.body;
 
-        // Validate required fields
         if (
             typeof name !== "string" ||
             !name.trim() ||
@@ -163,7 +177,6 @@ const updateMaterial = async (req, res) => {
             ? 5
             : Number(minimum_stock);
 
-        // Validate quantities
         if (
             !Number.isInteger(quantity) ||
             quantity < 0 ||
@@ -176,7 +189,6 @@ const updateMaterial = async (req, res) => {
             });
         }
 
-        // Check whether material exists
         const existingMaterial = await materialModel.getMaterialById(id);
 
         if (!existingMaterial) {
@@ -186,12 +198,27 @@ const updateMaterial = async (req, res) => {
             });
         }
 
-        // Update material
+        const materialUnit = unit === undefined
+            ? existingMaterial.unit
+            : unit;
+
+        if (
+            typeof materialUnit !== "string" ||
+            !materialUnit.trim() ||
+            materialUnit.trim().length > 30
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "Unit must be a non-empty text with a maximum of 30 characters"
+            });
+        }
+
         const updatedMaterial = await materialModel.updateMaterial(id, {
             name: name.trim(),
             description: description || null,
             quantity_on_hand: quantity,
-            minimum_stock: minimum
+            minimum_stock: minimum,
+            unit: materialUnit.trim()
         });
 
         res.status(200).json({

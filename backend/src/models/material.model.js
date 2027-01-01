@@ -30,19 +30,21 @@ const createMaterial = async (materialData) => {
         name,
         description,
         quantity_on_hand,
-        minimum_stock
+        minimum_stock,
+        unit
     } = materialData;
 
     const result = await pool.query(
         `INSERT INTO materials
-        (name, description, quantity_on_hand, minimum_stock)
-        VALUES ($1, $2, $3, $4)
+        (name, description, quantity_on_hand, minimum_stock, unit)
+        VALUES ($1, $2, $3, $4, $5)
         RETURNING *`,
         [
             name,
             description,
             quantity_on_hand,
-            minimum_stock
+            minimum_stock,
+            unit || "pieces"
         ]
     );
 
@@ -55,7 +57,8 @@ const updateMaterial = async (id, materialData) => {
         name,
         description,
         quantity_on_hand,
-        minimum_stock
+        minimum_stock,
+        unit
     } = materialData;
 
     const result = await pool.query(
@@ -64,14 +67,16 @@ const updateMaterial = async (id, materialData) => {
              description = $2,
              quantity_on_hand = $3,
              minimum_stock = $4,
+             unit = $5,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $5
+         WHERE id = $6
          RETURNING *`,
         [
             name,
             description,
             quantity_on_hand,
             minimum_stock,
+            unit || "pieces",
             id
         ]
     );
