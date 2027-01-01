@@ -36,6 +36,7 @@ const addStock = async (materialId, quantity, financeUserId, note = null) => {
         );
 
         await client.query("COMMIT");
+
         return result.rows[0];
 
     } catch (error) {
@@ -101,13 +102,18 @@ const issueMaterials = async (requestId, financeUserId, note = null) => {
             }
         }
 
+        // Store updated material information for the response
+        const updatedItems = [];
+
         // Deduct stock and record each movement
         for (const item of itemsResult.rows) {
-            await client.query(
+
+            const updateResult = await client.query(
                 `UPDATE materials
                  SET quantity_on_hand = quantity_on_hand - $1,
                      updated_at = CURRENT_TIMESTAMP
-                 WHERE id = $2`,
+                 WHERE id = $2
+                 RETURNING id, name, quantity_on_hand, is_active`,
                 [item.quantity, item.material_id]
             );
 
@@ -124,8 +130,18 @@ const issueMaterials = async (requestId, financeUserId, note = null) => {
                     financeUserId
                 ]
             );
+
+            // Save the updated quantity
+            updatedItems.push({
+                material_id: item.material_id,
+                quantity: item.quantity,
+                name: updateResult.rows[0].name,
+                quantity_on_hand: updateResult.rows[0].quantity_on_hand,
+                is_active: updateResult.rows[0].is_active
+            });
         }
 
+        // Mark request as completed
         await client.query(
             `UPDATE requests
              SET status = 'completed',
@@ -139,7 +155,7 @@ const issueMaterials = async (requestId, financeUserId, note = null) => {
         return {
             request_id: requestId,
             status: "completed",
-            items: itemsResult.rows
+            items: updatedItems
         };
 
     } catch (error) {
