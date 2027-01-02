@@ -1,77 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - School Inventory</title>
   <link rel="stylesheet" href="./assets.css/style.css">
-  <link rel="stylesheet" href="./assets.css/assets.css">  <!-- icons and pictures -->
+  <link rel="stylesheet" href="./assets.css/assets.css"> <!-- icons and pictures -->
 </head>
+
 <body>
-​
-<section class="screen login" id="login">
-  <div class="login-photo" style="--school-photo: url('../image/image.png')">
-    <div class="login-photo-content">
-      <i class="icon icon-graduation-cap" aria-hidden="true"></i>
-      <h2>School Inventory<br>and Request Management System</h2>
-      <p>Manage. Request. Track.</p>
-    </div>
-  </div>
-
-  <form class="login-form" id="loginForm">
-    <h1>Welcome Back!</h1>
-    <p class="login-subtitle">Sign in to your account</p>
-
-    <div class="login-field">
-      <label for="loginIdentifier">Email</label>
-      <span class="input-box">
-        <input type="text" id="loginIdentifier" name="identifier" value="poleak@school.edu" autocomplete="username" required>
-      </span>
-    </div>
-    <div class="login-field">
-      <label for="loginPassword">Password</label>
-      <span class="input-box">
-        <input type="password" id="loginPassword" name="password" value="demo1234" autocomplete="current-password" required>
-        <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path>
-            <circle cx="12" cy="12" r="2.5"></circle>
-          </svg>
-        </button>
-      </span>
-    </div>
-
-    <button class="btn btn-blue login-submit" type="submit">Login</button>
-    <a class="forgot-password" id="forgotPassword" href="#loginMessage"></a>
-    <p class="login-message" id="loginMessage" aria-live="polite"></p>
-
-    <div class="demo-accounts">
-      
-      <div class="demo-account-buttons">
-        <button type="button" class="demo-account" data-account="student@school.edu">Student</button>
-        <button type="button" class="demo-account" data-account="teacher@school.edu">Teacher</button>
-        <button type="button" class="demo-account" data-account="education@school.edu">Education</button>
-        <button type="button" class="demo-account" data-account="finance@school.edu">Office admin</button>
+  ​
+  <section class="screen login" id="login">
+    <div class="login-photo" style="--school-photo: url('../image/image.png')">
+      <div class="login-photo-content">
+        <i class="icon icon-graduation-cap" aria-hidden="true"></i>
+        <h2>School Inventory<br>and Request Management System</h2>
+        <p>Manage. Request. Track.</p>
       </div>
     </div>
 
-    <p class="copyright">&copy; 2026 School Inventory System</p>
-  </form>
-</section>
+    <form class="login-form" id="loginForm">
+      <h1>Welcome Back!</h1>
+      <p class="login-subtitle">Sign in to your account</p>
+
+      <div class="login-field">
+        <label for="loginIdentifier">Email</label>
+        <span class="input-box">
+          <input type="text" id="loginIdentifier" name="identifier" value="poleak@school.edu" autocomplete="username"
+            required>
+        </span>
+      </div>
+      <div class="login-field">
+        <label for="loginPassword">Password</label>
+        <span class="input-box">
+          <input type="password" id="loginPassword" name="password" value="demo1234" autocomplete="current-password"
+            required>
+          <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password"
+            aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path>
+              <circle cx="12" cy="12" r="2.5"></circle>
+            </svg>
+          </button>
+        </span>
+      </div>
+
+      <button class="btn btn-blue login-submit" type="submit">Login</button>
+      <a class="forgot-password" id="forgotPassword" href="#loginMessage"></a>
+      <p class="login-message" id="loginMessage" aria-live="polite"></p>
+
+      <div class="demo-accounts">
+
+        <div class="demo-account-buttons">
+          <button type="button" class="demo-account" data-account="student@school.edu">Student</button>
+          <button type="button" class="demo-account" data-account="teacher@school.edu">Teacher</button>
+          <button type="button" class="demo-account" data-account="education@school.edu">Education</button>
+          <button type="button" class="demo-account" data-account="finance@school.edu">Office admin</button>
+        </div>
+      </div>
+
+      <p class="copyright">&copy; 2026 School Inventory System</p>
+    </form>
+  </section>
 
   <script>
-    var loginForm = document.getElementById("loginForm");
-    var identifierInput = document.getElementById("loginIdentifier");
-    var passwordInput = document.getElementById("loginPassword");
-    var loginMessage = document.getElementById("loginMessage");
+    const API_URL = "http://localhost:3000/api";
 
+    const loginForm = document.getElementById("loginForm");
+    const identifierInput = document.getElementById("loginIdentifier");
+    const passwordInput = document.getElementById("loginPassword");
+    const loginMessage = document.getElementById("loginMessage");
+
+    // Show or hide password
     document.getElementById("passwordToggle").addEventListener("click", function () {
-      var isPasswordVisible = passwordInput.type === "text";
-      passwordInput.type = isPasswordVisible ? "password" : "text";
-      this.setAttribute("aria-label", isPasswordVisible ? "Show password" : "Hide password");
-      this.setAttribute("aria-pressed", String(!isPasswordVisible));
+      const visible = passwordInput.type === "text";
+
+      passwordInput.type = visible ? "password" : "text";
+      this.setAttribute("aria-label", visible ? "Show password" : "Hide password");
+      this.setAttribute("aria-pressed", String(!visible));
     });
 
+    // Demo account buttons
     document.querySelectorAll(".demo-account").forEach(function (button) {
       button.addEventListener("click", function () {
         identifierInput.value = button.dataset.account;
@@ -80,41 +90,71 @@
       });
     });
 
+    // Forgot password
     document.getElementById("forgotPassword").addEventListener("click", function (event) {
       event.preventDefault();
-      loginMessage.textContent = "Password reset is not available in this demo. Use password demo1234.";
+      loginMessage.textContent =
+        "Please contact your administrator to reset your password.";
     });
 
-    loginForm.addEventListener("submit", function (event) {
+    // Login using backend API
+    loginForm.addEventListener("submit", async function (event) {
       event.preventDefault();
-      var identifier = identifierInput.value.trim();
-      var username = identifier.includes("@") ? identifier.split("@")[0] : identifier;
-      var normalizedUsername = username.toLowerCase();
-      var role = normalizedUsername.includes("teacher") ? "Teacher" :
-        normalizedUsername.includes("education") ? "Education" :
-        normalizedUsername.includes("finance") ? "Finance" : "Student";
-      var enteredName = role === "Finance" ? "Office admin" : username
-        .replace(/[._-]+/g, " ")
-        .replace(/\b\w/g, function (character) { return character.toUpperCase(); });
-      var enteredEmail = identifier.includes("@") ? identifier : username + "@school.edu";
 
-      sessionStorage.setItem("schoolSystemUserName", enteredName);
-      sessionStorage.setItem("schoolSystemUsername", username);
-      sessionStorage.setItem("schoolSystemUserEmail", enteredEmail);
-      sessionStorage.setItem("schoolSystemUserRole", role);
-      sessionStorage.removeItem("schoolSystemProfilePhoto");
+      const email = identifierInput.value.trim();
+      const password = passwordInput.value;
 
-      if (role === "Teacher") {
-        window.location.href = "teacher.html";
-      } else if (role === "Education") {
-        window.location.href = "education.html";
-      } else if (role === "Finance") {
-        window.location.href = "finance.html";
-      } else {
-        window.location.href = "student.html";
+      loginMessage.textContent = "Signing in...";
+
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Login failed.");
+        }
+
+        const user = result.data;
+        const role = String(user.role).toLowerCase();
+
+        const dashboards = {
+          student: "student.html",
+          teacher: "teacher.html",
+          education: "education.html",
+          finance: "finance.html"
+        };
+
+        if (!dashboards[role]) {
+          throw new Error("Your dashboard is not available yet.");
+        }
+
+        // Save information returned by backend
+        sessionStorage.setItem("schoolSystemToken", result.token);
+        sessionStorage.setItem("schoolSystemUserId", user.id);
+        sessionStorage.setItem("schoolSystemUserName", user.full_name);
+        sessionStorage.setItem("schoolSystemUsername", user.email.split("@")[0]);
+        sessionStorage.setItem("schoolSystemUserEmail", user.email);
+        sessionStorage.setItem("schoolSystemUserRole", role);
+
+        sessionStorage.removeItem("schoolSystemProfilePhoto");
+
+        // Redirect to the correct dashboard
+        window.location.href = dashboards[role];
+
+      } catch (error) {
+        loginMessage.textContent = error.message;
+        console.error("Login error:", error);
       }
     });
   </script>
 
 </body>
+
 </html>
