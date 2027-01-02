@@ -12,7 +12,7 @@
 <section class="screen login" id="login">
   <div class="login-photo">
     <div class="login-photo-content">
-      <img class="school-logo" src="./image/images.png" alt="Passerelles Numériques Cambodia logo">
+      <img class="school-logo" src="./image/logo.png" alt="Passerelles Numériques Cambodia logo">
       <h2>School Inventory<br>and Request Management System</h2>
       <p>Manage. Request. Track.</p>
     </div>
@@ -25,7 +25,7 @@
     <div class="login-field">
       <label for="loginIdentifier">Email or username</label>
       <span class="input-box">
-        <input type="text" id="loginIdentifier" name="identifier" value="sysadmin@school.edu" autocomplete="username" required>
+        <input type="text" id="loginIdentifier" name="identifier" value="sokpisey@school.edu" autocomplete="username" required>
       </span>
     </div>
     <div class="login-field">
@@ -48,7 +48,7 @@
     <div class="demo-accounts">
       <p>Demo accounts (password demo1234):</p>
       <div class="demo-account-buttons">
-        <button type="button" class="demo-account" data-account="admin@school.edu">System Admin</button>
+        <span class="demo-account demo-account-disabled">System Admin (no login)</span>
         <button type="button" class="demo-account" data-account="finance@school.edu">Finance / Staff</button>
         <button type="button" class="demo-account" data-account="education@school.edu">Education Teacher</button>
         <button type="button" class="demo-account" data-account="teacher@school.edu">Normal Teacher</button>
@@ -63,7 +63,7 @@
 <section class="screen forgot-password-screen" id="forgotPasswordScreen" hidden>
   <div class="login-photo">
     <div class="login-photo-content">
-      <img class="school-logo" src="./image/images.png" alt="Passerelles Numériques Cambodia logo">
+      <img class="school-logo" src="./image/logo.png" alt="Passerelles Numériques Cambodia logo">
       <h2>School Inventory<br>and Request Management System</h2>
       <p>Manage. Request. Track.</p>
     </div>
@@ -87,6 +87,9 @@
     const identifierInput = document.getElementById("loginIdentifier");
     const passwordInput = document.getElementById("loginPassword");
     const loginMessage = document.getElementById("loginMessage");
+    const loginScreen = document.getElementById("login");
+    const forgotPasswordScreen = document.getElementById("forgotPasswordScreen");
+    const recoveryEmailInput = document.getElementById("recoveryEmail");
 
     // Show or hide password
     document.getElementById("passwordToggle").addEventListener("click", function () {
@@ -98,7 +101,7 @@
     });
 
     // Demo account buttons
-    document.querySelectorAll(".demo-account").forEach(function (button) {
+    document.querySelectorAll(".demo-account[data-account]").forEach(function (button) {
         button.addEventListener("click", function () {
             identifierInput.value = button.dataset.account;
             passwordInput.value = "demo1234";
@@ -109,8 +112,15 @@
     // Forgot password
     document.getElementById("forgotPassword").addEventListener("click", function (event) {
         event.preventDefault();
-        loginMessage.textContent =
-            "Please contact your administrator to reset your password.";
+        loginScreen.hidden = true;
+        forgotPasswordScreen.hidden = false;
+        recoveryEmailInput.focus();
+    });
+
+    document.getElementById("backToLogin").addEventListener("click", function () {
+        forgotPasswordScreen.hidden = true;
+        loginScreen.hidden = false;
+        document.getElementById("forgotPassword").focus();
     });
 
     // Login using backend API
